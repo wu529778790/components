@@ -266,7 +266,7 @@ new FloatingAd({ ads: [{ src: '/ad.png', title: 'Panbot 网盘工具', href: 'ht
   <!-- 声明式标签：本页用标签模式，无标签时才走自动注入 -->
   <floating-ad id="demo-ad" position="left-center"></floating-ad>
 
-  <script src="../dist/floating-ad.wc.js?v=20261123-1"></script>
+  <script src="../dist/floating-ad.wc.js?v=20261112-4"></script>
   <script>
     const widget = document.getElementById('demo-ad')
 
@@ -276,12 +276,6 @@ new FloatingAd({ ads: [{ src: '/ad.png', title: 'Panbot 网盘工具', href: 'ht
       src: 'https://cdn.jsdmirror.com/gh/meta-cosmos/img.shenzjd.com@main/img.shenzjd.com-20261112-142244-a3a7.png',
       alt: '聚合网盘拉新工具',
       href: 'https://www.panbot.cn/c/PANHUB'
-    }
-
-    // 第二条广告：只有图片，未配跳转（渲染成 div，不可点击）
-    const IMAGE_AD_2 = {
-      src: 'https://cdn.jsdmirror.com/gh/meta-cosmos/img.shenzjd.com@main/img.shenzjd.com-20261123-102930-8pme.png',
-      alt: '第二条广告'
     }
 
     function hexToRgba(hex, alpha) {
@@ -309,7 +303,7 @@ new FloatingAd({ ads: [{ src: '/ad.png', title: 'Panbot 网盘工具', href: 'ht
       const label = document.getElementById('adLabel').value.trim()
       widget.setAttribute('ad-label', label || 'false')
 
-      widget.setAttribute('ads-json', JSON.stringify([IMAGE_AD, IMAGE_AD_2]))
+      widget.setAttribute('ads-json', JSON.stringify([IMAGE_AD]))
 
       const custom = document.getElementById('customTheme').checked
       setOrRemove('theme-bg', custom ? hexToRgba(document.getElementById('themeBg').value, 0.96) : '')
