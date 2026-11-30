@@ -411,7 +411,12 @@ export class UserAvatar {
     const prev = this.user
     try {
       const base = this.opts.apiBase || window.location.origin
-      const res = await fetch(`${base}/api/auth/userinfo?token=${encodeURIComponent(token)}`)
+      // 2026-11-30：token 改走请求头，不再拼 `?token=`——URL 会被接入方 nginx / CDN
+      // 访问日志整段抄走（公众号 token 1 天、小程序 token 10 年）。
+      // wx-auth 对该头按网页通道处理，清退闸门（后台「清退所有网页端登录」）照旧生效。
+      const res = await fetch(`${base}/api/auth/userinfo`, {
+        headers: { 'X-Wx-Auth-Token': token },
+      })
       const data = (await res.json()) as Record<string, unknown>
       if (data.authenticated !== true) {
         // 2026-10-22 区分「凭证明确失效」与「服务端瞬时异常」：
