@@ -1210,7 +1210,9 @@
       const prev = this.user;
       try {
         const base = this.opts.apiBase || window.location.origin;
-        const res = await fetch(`${base}/api/auth/userinfo?token=${encodeURIComponent(token)}`);
+        const res = await fetch(`${base}/api/auth/userinfo`, {
+          headers: { "X-Wx-Auth-Token": token }
+        });
         const data = await res.json();
         if (data.authenticated !== true) {
           const err = typeof data.error === "string" ? data.error : void 0;
