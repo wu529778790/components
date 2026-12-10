@@ -7,7 +7,7 @@ export type Position =
   | 'left-center'
 
 export interface FloatingQRBlock {
-  /** 二维码图片 URL（可选，缺省使用组件内置的公众号/小程序默认图） */
+  /** 二维码图片 URL（可选，缺省使用组件内置的公众号/腾讯频道默认图） */
   src?: string
   /** 区块标题文案 */
   title?: string
@@ -39,7 +39,7 @@ export interface FloatingQRLink {
 export interface FloatingQROptions {
   /** 公众号区块（可选，缺省使用默认公众号二维码） */
   wechat?: FloatingQRBlock
-  /** 小程序区块（可选，默认渲染；显示在公众号下方） */
+  /** 第二个二维码区块（可选，默认渲染腾讯频道；显示在公众号下方） */
   donate?: FloatingQRBlock
   /** 浮窗位置，默认 right-center */
   position?: Position
@@ -51,13 +51,13 @@ export interface FloatingQROptions {
   zIndex?: number
   /** 主题（映射为 CSS 变量，也可直接覆盖 --fq-* 变量） */
   theme?: FloatingQRTheme
-  /** 底部社交链接（公众号/小程序下方），如 Telegram、GitHub、X */
+  /** 底部社交链接（公众号/腾讯频道下方），如 Telegram、GitHub、X */
   links?: FloatingQRLink[]
 }
 
 interface ResolvedOptions {
   wechat: Required<FloatingQRBlock>
-  /** 小程序区块（默认渲染） */
+  /** 第二个二维码区块（默认腾讯频道） */
   donate: Required<FloatingQRBlock>
   position: Position
   closePersistence: boolean
@@ -75,11 +75,11 @@ const DEFAULT_BLOCKS: Record<'wechat' | 'donate', Required<FloatingQRBlock>> = {
     title: '公众号',
     desc: '关注公众号防失联'
   },
-  // 小程序区块（默认渲染；已由赞赏码换成小程序）
+  // 第二个区块：腾讯频道（字段名仍叫 donate，保持旧配置兼容）
   donate: {
-    src: 'https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@master/blog/imgx-20260828-153016-d3e9.jpg',
-    title: '小程序',
-    desc: ''
+    src: 'https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/img.shenzjd.com-20261210-101944-a5tc.png',
+    title: '腾讯频道',
+    desc: 'PanHub 网盘搜索频道'
   }
 }
 
