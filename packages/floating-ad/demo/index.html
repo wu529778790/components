@@ -116,7 +116,7 @@
 <body>
   <header>
     <h1>floating-ad 演示站 <span class="badge">&lt;floating-ad&gt; Web Component</span></h1>
-    <p>极简 · 零依赖 · 左侧广告浮窗。左侧悬浮卡片即组件实例，面板改参数即时热更新。</p>
+    <p>极简 · 零依赖 · 左侧广告浮窗。左侧悬浮卡片即组件实例，面板改参数即时热更新。<br />当前未配置广告：左侧不渲染任何节点，填入广告数据后才会展示。</p>
   </header>
 
   <main>
@@ -192,28 +192,28 @@
 
       <h3>方式一：最小用法（只填图 + 跳转，其余全用默认）</h3>
       <pre><code>&lt;floating-ad
-  ad-src="https://cdn.jsdmirror.com/gh/meta-cosmos/img.shenzjd.com@main/img.shenzjd.com-20261112-142244-a3a7.png"
-  ad-href="https://www.panbot.cn/c/PANHUB"&gt;
+  ad-src="https://example.com/ad.png"
+  ad-href="https://example.com"&gt;
 &lt;/floating-ad&gt;
 &lt;script src="https://unpkg.com/@wu529778790/floating-ad@latest/dist/floating-ad.wc.js"&gt;&lt;/script&gt;</code></pre>
 
       <h3>方式二：带文案（图下方显示标题 / 副文案）</h3>
       <pre><code>&lt;floating-ad
-  ad-src="https://cdn.jsdmirror.com/gh/meta-cosmos/img.shenzjd.com@main/img.shenzjd.com-20261112-142244-a3a7.png"
-  ad-title="Panbot 网盘工具"
-  ad-desc="多网盘一站式管理，解决繁琐切换"
-  ad-href="https://www.panbot.cn/c/PANHUB"&gt;
+  ad-src="https://example.com/ad.png"
+  ad-title="示例广告"
+  ad-desc="这里是一句副文案"
+  ad-href="https://example.com"&gt;
 &lt;/floating-ad&gt;</code></pre>
 
       <h3>多条广告：ads-json 属性</h3>
       <pre><code>&lt;floating-ad ads-json='[
   {
-    "src": "https://cdn.jsdmirror.com/gh/meta-cosmos/img.shenzjd.com@main/img.shenzjd.com-20261112-142244-a3a7.png",
-    "title": "Panbot 网盘工具",
-    "desc": "多网盘一站式管理，解决繁琐切换",
-    "href": "https://www.panbot.cn/c/PANHUB"
+    "src": "https://example.com/a.png",
+    "title": "示例广告",
+    "desc": "这里是一句副文案",
+    "href": "https://example.com"
   },
-  { "src": "https://.../b.jpg", "title": "第二条广告", "href": "https://..." }
+  { "src": "https://example.com/b.png", "title": "第二条广告", "href": "https://example.com" }
 ]'&gt;&lt;/floating-ad&gt;</code></pre>
 
       <h3>全局配置（无标签时自动注入）</h3>
@@ -221,10 +221,10 @@
   window.__FLOATING_AD_OPTIONS__ = {
     ads: [
       {
-        src: 'https://cdn.jsdmirror.com/gh/meta-cosmos/img.shenzjd.com@main/img.shenzjd.com-20261112-142244-a3a7.png',
-        title: 'Panbot 网盘工具',
-        desc: '多网盘一站式管理，解决繁琐切换',
-        href: 'https://www.panbot.cn/c/PANHUB'
+        src: 'https://example.com/ad.png',
+        title: '示例广告',
+        desc: '这里是一句副文案',
+        href: 'https://example.com'
       }
     ]
   }
@@ -235,7 +235,7 @@
       <pre><code>pnpm add @wu529778790/floating-ad
 import FloatingAd from '@wu529778790/floating-ad'
 import '@wu529778790/floating-ad/style.css'
-new FloatingAd({ ads: [{ src: '/ad.png', title: 'Panbot 网盘工具', href: 'https://www.panbot.cn/c/PANHUB' }] })</code></pre>
+new FloatingAd({ ads: [{ src: '/ad.png', title: '示例广告', href: 'https://example.com' }] })</code></pre>
 
       <h3>字段不填会怎样（除 ad-src 外全部可选）</h3>
       <div class="note" style="margin-top:0">
@@ -270,13 +270,10 @@ new FloatingAd({ ads: [{ src: '/ad.png', title: 'Panbot 网盘工具', href: 'ht
   <script>
     const widget = document.getElementById('demo-ad')
 
-    // 演示素材：真实广告图（正方形 1254×1254，缩到 120×120 展示）
-    // 只露图片，不带标题/副文案/角标；alt 仅供读屏，不会显示
-    const IMAGE_AD = {
-      src: 'https://cdn.jsdmirror.com/gh/meta-cosmos/img.shenzjd.com@main/img.shenzjd.com-20261112-142244-a3a7.png',
-      alt: '聚合网盘拉新工具',
-      href: 'https://www.panbot.cn/c/PANHUB'
-    }
+    // 演示广告数据：当前为空，左侧不渲染任何节点。
+    // 需要展示时往里加一条即可（src 必填），例如：
+    // { src: 'https://example.com/ad.png', title: '示例广告', href: 'https://example.com' }
+    const ADS = []
 
     function hexToRgba(hex, alpha) {
       const n = parseInt(hex.slice(1), 16)
@@ -303,7 +300,7 @@ new FloatingAd({ ads: [{ src: '/ad.png', title: 'Panbot 网盘工具', href: 'ht
       const label = document.getElementById('adLabel').value.trim()
       widget.setAttribute('ad-label', label || 'false')
 
-      widget.setAttribute('ads-json', JSON.stringify([IMAGE_AD]))
+      widget.setAttribute('ads-json', JSON.stringify(ADS))
 
       const custom = document.getElementById('customTheme').checked
       setOrRemove('theme-bg', custom ? hexToRgba(document.getElementById('themeBg').value, 0.96) : '')
