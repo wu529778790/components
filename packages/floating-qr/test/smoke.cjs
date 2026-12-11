@@ -65,19 +65,19 @@ w.close()
 assert(w.isMounted() === false, 'close() unmounts')
 assert(localStorage.getItem('floating-qr:closed') === null, 'no persistence by default')
 
-// 4. zero-config uses default wechat + Tencent channel (donate) images
+// 4. zero-config renders only the WeChat block (no second section by default)
 const wZero = new FQ()
 assert(wZero.isMounted(), 'zero-config mounts')
 assert(lastAppended.innerHTML.includes('1782738963299-5wrchz.jpg'), 'default wechat QR used')
-assert(lastAppended.innerHTML.includes('fq-divider'), 'donate section rendered by default')
-assert(lastAppended.innerHTML.includes('img.shenzjd.com-20261210-101944-a5tc.png'), 'default Tencent channel QR used')
-assert(lastAppended.innerHTML.includes('腾讯频道'), 'default donate title is Tencent channel')
+assert(lastAppended.innerHTML.includes('fq-divider') === false, 'no second section by default')
+assert(lastAppended.innerHTML.includes('腾讯频道') === false, 'no Tencent channel promo by default')
 
-// 5. custom src overrides defaults
+// 5. custom src overrides defaults (donate section is opt-in)
 const wCustom = new FQ({ wechat: { src: 'custom-wx.png' }, donate: { src: 'custom-dz.png' } })
 assert(wCustom.isMounted(), 'custom config mounts')
 assert(lastAppended.innerHTML.includes('custom-wx.png'), 'custom wechat src used')
 assert(lastAppended.innerHTML.includes('custom-dz.png'), 'custom donate src used')
+assert(lastAppended.innerHTML.includes('fq-divider'), 'explicit donate renders second section')
 
 // 6. closePersistence writes localStorage
 const w2 = new FQ({

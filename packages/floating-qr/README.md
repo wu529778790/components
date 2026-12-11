@@ -1,8 +1,8 @@
 # @wu529778790/floating-qr
 
-极简、零依赖的浮窗组件：在网站右侧展示「公众号二维码」+「腾讯频道」，关闭后刷新页面自动重新出现。
+极简、零依赖的浮窗组件：在网站右侧展示「公众号二维码」，关闭后刷新页面自动重新出现。
 
-适用于博客、文档站、个人网站等任何需要「涨粉 + 社群沉淀」的页面。腾讯频道区块默认渲染，可通过 `donate` 配置（或 `donate-*` 属性）自定义。
+适用于博客、文档站、个人网站等任何需要「涨粉 + 社群沉淀」的页面。第二区块默认不渲染，如需展示其他二维码，可通过 `donate` 配置（或 `donate-*` 属性）按需开启。
 
 ## 特性
 
@@ -26,7 +26,7 @@ pnpm add @wu529778790/floating-qr
 
 ```html
 <script src="https://unpkg.com/@wu529778790/floating-qr@latest/dist/floating-qr.wc.js"></script>
-<!-- 无需任何标签/JS，自动注入默认公众号 + 腾讯频道浮窗 -->
+<!-- 无需任何标签/JS，自动注入默认公众号浮窗 -->
 ```
 
 ### 方式二：声明式标签（按需定制，属性即时热更新）
@@ -36,7 +36,7 @@ pnpm add @wu529778790/floating-qr
   position="left-bottom"
   theme-accent="#e04040"
   wechat-title="公众号"
-  donate-title="腾讯频道">
+  donate-title="赞助支持">
 </floating-qr>
 <script src="https://unpkg.com/@wu529778790/floating-qr@latest/dist/floating-qr.wc.js"></script>
 ```
@@ -47,7 +47,8 @@ pnpm add @wu529778790/floating-qr
 <script>
   window.__FLOATING_QR_OPTIONS__ = {
     wechat: { src: 'https://.../wechat.jpg', title: '公众号' },
-    donate: { src: 'https://.../channel.png', title: '腾讯频道' },
+    // 第二区块可选，不传则不渲染
+    donate: { src: 'https://.../sponsor.png', title: '赞助支持' },
     theme: { bg: '#fff', accent: '#333' }
   }
 </script>
@@ -65,7 +66,7 @@ pnpm add @wu529778790/floating-qr
 import FloatingQR from '@wu529778790/floating-qr'
 import '@wu529778790/floating-qr/style.css'
 
-new FloatingQR() // 直接使用内置公众号二维码 + 腾讯频道
+new FloatingQR() // 零配置：只展示内置公众号二维码
 ```
 
 ## Web Component 属性
@@ -81,8 +82,8 @@ new FloatingQR() // 直接使用内置公众号二维码 + 腾讯频道
 | `wechat-src` | `string` | 内置公众号二维码图 | 公众号二维码图片 URL |
 | `wechat-title` | `string` | `'公众号'` | 公众号区块标题 |
 | `wechat-desc` | `string` | `''` | 副文案，不传不显示 |
-| `donate-src` | `string` | 内置腾讯频道图 | 腾讯频道图片 URL |
-| `donate-title` | `string` | `'腾讯频道'` | 腾讯频道区块标题 |
+| `donate-src` | `string` | 不渲染 | 第二区块图片 URL（设置后展示第二区块） |
+| `donate-title` | `string` | `'腾讯频道'` | 第二区块标题 |
 | `donate-desc` | `string` | `''` | 副文案，不传不显示 |
 | `link-hrefs` | `string` | - | 社交链接 URL 列表，逗号分隔；自动按域名匹配内置图标 |
 | `theme-bg` | `string` | 半透明白 | 背景色 |
@@ -91,7 +92,7 @@ new FloatingQR() // 直接使用内置公众号二维码 + 腾讯频道
 | `theme-border` | `string` | `rgba(0,0,0,.1)` | 边框色 |
 
 > 样式已隔离在 shadow DOM，外部可用 `--fq-*` 变量覆盖（见下文「自定义主题」）。
-> 腾讯频道区块默认渲染：设置任一 `donate-*` 属性可自定义（图片留空用内置腾讯频道图）。
+> 第二区块默认不渲染：设置任一 `donate-*` 属性即可开启（图片留空用内置默认图）。
 
 ## JS API（NPM 双轨）
 
@@ -105,9 +106,9 @@ new FloatingQR() // 直接使用内置公众号二维码 + 腾讯频道
 | `wechat.src` | `string` | 内置公众号二维码图 | 公众号二维码图片 URL |
 | `wechat.title` | `string` | `'公众号'` | 公众号区块标题 |
 | `wechat.desc` | `string` | `''` | 副文案，不传不显示 |
-| `donate` | `FloatingQRBlock` | 内置腾讯频道 | 腾讯频道区块，默认渲染 |
-| `donate.src` | `string` | 内置腾讯频道图 | 腾讯频道图片 URL |
-| `donate.title` | `string` | `'腾讯频道'` | 腾讯频道区块标题 |
+| `donate` | `FloatingQRBlock` | 不渲染 | 第二区块，按需开启 |
+| `donate.src` | `string` | 内置默认图 | 第二区块图片 URL |
+| `donate.title` | `string` | `'腾讯频道'` | 第二区块标题 |
 | `donate.desc` | `string` | `''` | 副文案，不传不显示 |
 | `position` | `Position` | `'right-center'` | `right-bottom` / `right-top` / `right-center` / `left-bottom` / `left-top` / `left-center` |
 | `closePersistence` | `boolean` | `false` | `true` 时关闭写入 localStorage，刷新不再出现 |

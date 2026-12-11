@@ -39,7 +39,7 @@ export interface FloatingQRLink {
 export interface FloatingQROptions {
   /** 公众号区块（可选，缺省使用默认公众号二维码） */
   wechat?: FloatingQRBlock
-  /** 第二个二维码区块（可选，默认渲染腾讯频道；显示在公众号下方） */
+  /** 第二个二维码区块（可选，不传则不渲染；显示在公众号下方） */
   donate?: FloatingQRBlock
   /** 浮窗位置，默认 right-center */
   position?: Position
@@ -51,14 +51,14 @@ export interface FloatingQROptions {
   zIndex?: number
   /** 主题（映射为 CSS 变量，也可直接覆盖 --fq-* 变量） */
   theme?: FloatingQRTheme
-  /** 底部社交链接（公众号/腾讯频道下方），如 Telegram、GitHub、X */
+  /** 底部社交链接（公众号/第二区块下方），如 Telegram、GitHub、X */
   links?: FloatingQRLink[]
 }
 
 interface ResolvedOptions {
   wechat: Required<FloatingQRBlock>
-  /** 第二个二维码区块（默认腾讯频道） */
-  donate: Required<FloatingQRBlock>
+  /** 第二个二维码区块（不传则为 null，不渲染） */
+  donate: Required<FloatingQRBlock> | null
   position: Position
   closePersistence: boolean
   hideOnMobile: boolean
@@ -75,7 +75,7 @@ const DEFAULT_BLOCKS: Record<'wechat' | 'donate', Required<FloatingQRBlock>> = {
     title: '公众号',
     desc: '关注公众号防失联'
   },
-  // 第二个区块：腾讯频道（字段名仍叫 donate，保持旧配置兼容）
+  // 第二个区块：按需开启（字段名仍叫 donate，保持旧配置兼容）
   donate: {
     src: 'https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/img.shenzjd.com-20261210-101944-a5tc.png',
     title: '腾讯频道',
@@ -222,7 +222,8 @@ export class FloatingQR {
 
     return {
       wechat: block(options.wechat, 'wechat'),
-      donate: block(options.donate, 'donate'),
+      // 第二区块按需渲染：未显式配置时不展示（默认只有公众号）
+      donate: options.donate ? block(options.donate, 'donate') : null,
       position: options.position ?? 'right-center',
       closePersistence: options.closePersistence ?? false,
       hideOnMobile: options.hideOnMobile ?? true,
