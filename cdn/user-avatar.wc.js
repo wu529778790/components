@@ -1,4 +1,4 @@
-/* @wu529778790/user-avatar v0.1.32 */
+/* @wu529778790/user-avatar v0.1.33 */
 "use strict";
 (() => {
   // src/wx-auth.ts

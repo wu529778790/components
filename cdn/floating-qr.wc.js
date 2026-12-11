@@ -1,4 +1,4 @@
-/* @wu529778790/floating-qr v0.1.16 */
+/* @wu529778790/floating-qr v0.1.17 */
 "use strict";
 (() => {
   // src/FloatingQR.ts
@@ -8,11 +8,11 @@
       title: "\u516C\u4F17\u53F7",
       desc: "\u5173\u6CE8\u516C\u4F17\u53F7\u9632\u5931\u8054"
     },
-    // 小程序区块（默认渲染；已由赞赏码换成小程序）
+    // 第二个区块：按需开启（字段名仍叫 donate，保持旧配置兼容）
     donate: {
-      src: "https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@master/blog/imgx-20260828-153016-d3e9.jpg",
-      title: "\u5C0F\u7A0B\u5E8F",
-      desc: ""
+      src: "https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/img.shenzjd.com-20261210-101944-a5tc.png",
+      title: "\u817E\u8BAF\u9891\u9053",
+      desc: "PanHub \u7F51\u76D8\u641C\u7D22\u9891\u9053"
     }
   };
   var DEFAULT_THEME = {
@@ -126,7 +126,8 @@
       };
       return {
         wechat: block(options.wechat, "wechat"),
-        donate: block(options.donate, "donate"),
+        // 第二区块按需渲染：未显式配置时不展示（默认只有公众号）
+        donate: options.donate ? block(options.donate, "donate") : null,
         position: (_a = options.position) != null ? _a : "right-center",
         closePersistence: (_b = options.closePersistence) != null ? _b : false,
         hideOnMobile: (_c = options.hideOnMobile) != null ? _c : true,
