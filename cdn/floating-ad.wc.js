@@ -8,6 +8,12 @@
       href: "https://qwenwork.cn/download?utm_source=rentuibang&utm_content=banner3405",
       alt: "\u5343\u95EE\u529E\u516C \xB7 AI \u751F\u6210\u6587\u6863\u4E0E PPT\uFF0C\u7535\u8111\u7AEF\u4E0B\u8F7D\u4F53\u9A8C",
       target: "_blank"
+    },
+    {
+      src: "https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/blog/kuaishou-square-20261215.png",
+      href: "https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/blog/img.shenzjd.com-20261215-103551-q4sm.png",
+      alt: "\u5FEB\u624B\u6781\u901F\u7248 \u641C\u7D22 \u795E\u65CF\u4E5D\u5E1D",
+      target: "_blank"
     }
   ];
 
