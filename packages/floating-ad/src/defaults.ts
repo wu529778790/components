@@ -14,9 +14,9 @@ import type { FloatingAdItem } from './FloatingAd'
  */
 export const DEFAULT_ADS: readonly FloatingAdItem[] = [
   {
-    src: 'https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/blog/kuaishou-square-20261215.png',
-    href: 'https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/blog/img.shenzjd.com-20261215-103551-q4sm.png',
-    alt: '快手极速版 搜索 神族九帝',
+    src: 'https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/blog/qwen-office-square-20261215.png',
+    href: 'https://qwenwork.cn/download?utm_source=rentuibang&utm_content=banner3405',
+    alt: '千问办公 · AI 生成文档与 PPT，电脑端下载体验',
     target: '_blank'
   }
 ]

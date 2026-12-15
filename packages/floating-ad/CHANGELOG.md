@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+- 内置默认广告切换为「千问办公」推广素材（图片与跳转链接统一在 `src/defaults.ts` 维护）
+
 ## 0.1.5
 
 ### Features
