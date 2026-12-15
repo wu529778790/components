@@ -1,6 +1,17 @@
 /* @wu529778790/floating-ad v0.1.4 */
 "use strict";
 (() => {
+  // src/defaults.ts
+  var DEFAULT_ADS = [
+    {
+      src: "https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/blog/kuaishou-square-20261215.png",
+      href: "https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/blog/img.shenzjd.com-20261215-103551-q4sm.png",
+      alt: "\u5FEB\u624B\u6781\u901F\u7248 \u641C\u7D22 \u795E\u65CF\u4E5D\u5E1D",
+      target: "_blank"
+    }
+  ];
+  var DEFAULT_AD_LABEL = "\u5E7F\u544A";
+
   // src/FloatingAd.ts
   var DEFAULT_THEME = {
     bg: "rgba(255, 255, 255, 0.96)",
@@ -36,7 +47,8 @@
   }
   function resolveOptions(options) {
     var _a, _b, _c, _d, _e, _f;
-    const raw = Array.isArray(options.ads) ? options.ads : [];
+    const usingBuiltinAds = !Array.isArray(options.ads);
+    const raw = usingBuiltinAds ? [...DEFAULT_ADS] : options.ads;
     return {
       ads: raw.filter(isRenderableAd),
       // 桌面与移动端缺省一致：左侧垂直居中（不挡正文，也不压右下角的返回顶部按钮）
@@ -44,7 +56,7 @@
       closePersistence: (_b = options.closePersistence) != null ? _b : false,
       hideOnMobile: (_c = options.hideOnMobile) != null ? _c : false,
       zIndex: (_d = options.zIndex) != null ? _d : 9999,
-      adLabel: options.adLabel === void 0 ? false : options.adLabel,
+      adLabel: options.adLabel === void 0 ? usingBuiltinAds ? DEFAULT_AD_LABEL : false : options.adLabel,
       imageFit: options.imageFit === "contain" ? "contain" : "cover",
       sizeOverrides: {
         width: Number.isFinite(options.width) ? Math.max(80, Number(options.width)) : void 0,
@@ -335,6 +347,7 @@
       const jsonAds = parseAdsJson(get("ads-json"));
       const single = this.readSingleAd();
       const ads = jsonAds != null ? jsonAds : single ? [single] : global.ads;
+      const usingBuiltinAds = jsonAds === null && single === null && !Array.isArray(global.ads);
       const fit = get("image-fit");
       const imageFit = fit === "contain" || fit === "cover" ? fit : global.imageFit;
       return {
@@ -348,7 +361,10 @@
         offset: (_g = sizeAttr(this, "offset")) != null ? _g : global.offset,
         imageFit,
         imageSize: (_h = sizeAttr(this, "image-size")) != null ? _h : global.imageSize,
-        adLabel: resolveAdLabel(get("ad-label"), (_i = global.adLabel) != null ? _i : false),
+        adLabel: resolveAdLabel(
+          get("ad-label"),
+          (_i = global.adLabel) != null ? _i : usingBuiltinAds ? DEFAULT_AD_LABEL : false
+        ),
         theme: { ...(_j = global.theme) != null ? _j : {}, ...theme }
       };
     }
@@ -375,7 +391,6 @@
     if ((doc == null ? void 0 : doc.getAttribute("data-fa-auto")) === "false") return;
     if (document.querySelector(TAG)) return;
     if (window[AUTO_FLAG]) return;
-    if (!readGlobal()) return;
     window[AUTO_FLAG] = true;
     const el = document.createElement(TAG);
     document.body.appendChild(el);
