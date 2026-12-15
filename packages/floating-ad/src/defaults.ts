@@ -20,6 +20,3 @@ export const DEFAULT_ADS: readonly FloatingAdItem[] = [
     target: '_blank'
   }
 ]
-
-/** 使用内置默认广告时默认展示的「广告」标识（显式传 adLabel:false / ad-label="false" 可关闭） */
-export const DEFAULT_AD_LABEL = '广告'

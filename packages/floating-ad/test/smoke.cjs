@@ -48,14 +48,11 @@ const assert = (cond, msg) => {
   console.log('ok -', msg)
 }
 
-// 1. 未传 ads 时展示组件内置默认广告（零配置自动展示 + 默认「广告」标识）
+// 1. 未传 ads 时展示组件内置默认广告（零配置自动展示，默认不显示广告标识）
 const wBuiltin = new FA()
 assert(wBuiltin.isMounted() === true, 'mounts with built-in default ad when ads omitted')
 assert(lastAppended.innerHTML.includes('kuaishou-square-20261215.png'), 'builtin default ad image rendered')
-assert(
-  lastAppended.innerHTML.includes('<span class="fa-label">广告</span>'),
-  'builtin default ad shows 广告 label'
-)
+assert(lastAppended.innerHTML.includes('fa-label') === false, 'builtin default ad hides label by default')
 // 显式传空广告仍不渲染空白卡片
 const wEmptyArr = new FA({ ads: [] })
 assert(wEmptyArr.isMounted() === false, 'renders nothing with empty ads array')

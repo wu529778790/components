@@ -4,9 +4,9 @@
 
 ### Features
 
-- 内置默认广告：源码 `src/defaults.ts` 内置素材与跳转，零配置引入 Web Component 脚本即自动展示左侧浮窗（默认带「广告」标识）
+- 内置默认广告：源码 `src/defaults.ts` 内置素材与跳转，零配置引入 Web Component 脚本即自动展示左侧浮窗
 - 广告优先级：标签 `ad-src` / `ads-json` > `window.__FLOATING_AD_OPTIONS__` > 内置默认广告；显式空数组（`ads: []` / `ads-json="[]"`）仍可关闭不渲染
-- 导出 `DEFAULT_ADS` / `DEFAULT_AD_LABEL`；以后更换素材只改 `src/defaults.ts` 一处，所有引用站点自动生效
+- 导出 `DEFAULT_ADS`；以后更换素材只改 `src/defaults.ts` 一处，所有引用站点自动生效
 
 ## 0.1.0
 

@@ -17,7 +17,6 @@ import {
   type FloatingAdOptions,
   type FloatingAdTheme
 } from './FloatingAd'
-import { DEFAULT_AD_LABEL } from './defaults'
 import styles from './styles.css'
 
 const TAG = 'floating-ad'
@@ -172,10 +171,8 @@ export class FloatingAdElement extends HTMLElement {
 
     const jsonAds = parseAdsJson(get('ads-json'))
     const single = this.readSingleAd()
+    // 都没给广告数据时 ads 为 undefined，FloatingAd 会回退到内置默认广告
     const ads = jsonAds ?? (single ? [single] : global.ads)
-    // 标签与全局配置都没给广告数据时，FloatingAd 会回退到内置默认广告，
-    // 此时「广告」标识默认显示；标签属性 / 全局 adLabel 仍优先。
-    const usingBuiltinAds = jsonAds === null && single === null && !Array.isArray(global.ads)
 
     const fit = get('image-fit')
     const imageFit: FloatingAdOptions['imageFit'] =
@@ -192,10 +189,7 @@ export class FloatingAdElement extends HTMLElement {
       offset: sizeAttr(this, 'offset') ?? global.offset,
       imageFit,
       imageSize: sizeAttr(this, 'image-size') ?? global.imageSize,
-      adLabel: resolveAdLabel(
-        get('ad-label'),
-        global.adLabel ?? (usingBuiltinAds ? DEFAULT_AD_LABEL : false)
-      ),
+      adLabel: resolveAdLabel(get('ad-label'), global.adLabel ?? false),
       theme: { ...(global.theme ?? {}), ...theme }
     }
   }

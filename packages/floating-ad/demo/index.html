@@ -154,9 +154,9 @@
         </select>
       </div>
       <div class="field">
-        <label for="adLabel">广告标识 ad-label（内置广告默认「广告」）</label>
-        <input type="text" id="adLabel" value="广告" placeholder="留空则关闭角标，填「广告」显示" />
-        <div class="hint">内置广告默认显示；清空即显式关闭（ad-label="false"）</div>
+        <label for="adLabel">广告标识 ad-label（默认不显示）</label>
+        <input type="text" id="adLabel" value="" placeholder="留空不显示，填「广告」显示角标" />
+        <div class="hint">默认关闭；填入文字后压首图左上角，不占行高</div>
       </div>
       <div class="field">
         <label style="font-weight:400; font-size:13px;">
@@ -194,7 +194,6 @@
       <pre><code>&lt;script src="https://unpkg.com/@wu529778790/floating-ad@latest/dist/floating-ad.wc.js"&gt;&lt;/script&gt;</code></pre>
       <div class="note" style="margin-top:0">
         什么都不用配置：没有 <code>&lt;floating-ad&gt;</code> 标签、没有全局选项时，组件会自动注入左侧浮窗并展示<b>内置默认广告</b>（素材在组件源码 <code>src/defaults.ts</code> 统一维护，改一处所有引用站点自动生效）。
-        内置广告默认带「广告」标识。
       </div>
 
       <h3>方式一：自定义单条广告（覆盖内置素材，其余全用默认）</h3>
