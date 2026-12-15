@@ -53,6 +53,12 @@ const wBuiltin = new FA()
 assert(wBuiltin.isMounted() === true, 'mounts with built-in default ad when ads omitted')
 assert(lastAppended.innerHTML.includes('qwen-office-square-20261215.png'), 'builtin default ad image rendered')
 assert(lastAppended.innerHTML.includes('utm_content=banner3405'), 'builtin default ad link rendered')
+assert(
+  lastAppended.innerHTML.indexOf('qwen-office-square-20261215.png') <
+    lastAppended.innerHTML.indexOf('kuaishou-square-20261215.png'),
+  'qwen office ad is above kuaishou ad by default'
+)
+assert(lastAppended.innerHTML.includes('kuaishou-square-20261215.png'), 'kuaishou ad kept as second default ad')
 assert(lastAppended.innerHTML.includes('fa-label') === false, 'builtin default ad hides label by default')
 // 显式传空广告仍不渲染空白卡片
 const wEmptyArr = new FA({ ads: [] })
