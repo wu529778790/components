@@ -1,3 +1,5 @@
+import { DEFAULT_ADS, DEFAULT_AD_LABEL } from './defaults'
+
 export type Position =
   | 'right-bottom'
   | 'right-top'
@@ -121,7 +123,10 @@ function isRenderableAd(ad: FloatingAdItem | null | undefined): ad is FloatingAd
 }
 
 function resolveOptions(options: FloatingAdOptions): ResolvedOptions {
-  const raw = Array.isArray(options.ads) ? options.ads : []
+  // 未显式传 ads（undefined / 非数组）时回退到组件内置默认广告；
+  // 显式传 [] 或全是无效条目时仍不渲染（可关闭 / 可覆盖）。
+  const usingBuiltinAds = !Array.isArray(options.ads)
+  const raw = usingBuiltinAds ? [...DEFAULT_ADS] : (options.ads as FloatingAdItem[])
   return {
     ads: raw.filter(isRenderableAd),
     // 桌面与移动端缺省一致：左侧垂直居中（不挡正文，也不压右下角的返回顶部按钮）
@@ -129,7 +134,12 @@ function resolveOptions(options: FloatingAdOptions): ResolvedOptions {
     closePersistence: options.closePersistence ?? false,
     hideOnMobile: options.hideOnMobile ?? false,
     zIndex: options.zIndex ?? 9999,
-    adLabel: options.adLabel === undefined ? false : options.adLabel,
+    adLabel:
+      options.adLabel === undefined
+        ? usingBuiltinAds
+          ? DEFAULT_AD_LABEL
+          : false
+        : options.adLabel,
     imageFit: options.imageFit === 'contain' ? 'contain' : 'cover',
     sizeOverrides: {
       width: Number.isFinite(options.width) ? Math.max(80, Number(options.width)) : undefined,
@@ -148,7 +158,7 @@ function resolveOptions(options: FloatingAdOptions): ResolvedOptions {
  * A minimal floating ad slot that pins image / text ads to the left (or right) edge.
  * Zero dependencies. Framework-agnostic. Styleable via --fa-* CSS variables.
  *
- * 没有广告数据时不渲染任何节点（不会留下空白卡片）。
+ * 未传 ads 时展示组件内置默认广告；显式传空广告或无有效图片时不渲染任何节点（不会留下空白卡片）。
  *
  * @param container 渲染容器，默认 document.body；Web Component 场景传入 shadow root
  */

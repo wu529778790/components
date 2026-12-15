@@ -48,9 +48,15 @@ const assert = (cond, msg) => {
   console.log('ok -', msg)
 }
 
-// 1. 没有广告数据时不渲染空白卡片
-const wEmpty = new FA()
-assert(wEmpty.isMounted() === false, 'renders nothing without ads')
+// 1. 未传 ads 时展示组件内置默认广告（零配置自动展示 + 默认「广告」标识）
+const wBuiltin = new FA()
+assert(wBuiltin.isMounted() === true, 'mounts with built-in default ad when ads omitted')
+assert(lastAppended.innerHTML.includes('kuaishou-square-20261215.png'), 'builtin default ad image rendered')
+assert(
+  lastAppended.innerHTML.includes('<span class="fa-label">广告</span>'),
+  'builtin default ad shows 广告 label'
+)
+// 显式传空广告仍不渲染空白卡片
 const wEmptyArr = new FA({ ads: [] })
 assert(wEmptyArr.isMounted() === false, 'renders nothing with empty ads array')
 // 只有空白字段的广告同样视为无效
@@ -144,11 +150,11 @@ wP2.update({ ads: [{ src: 'u1.jpg', title: 'U1' }, { src: 'u2.jpg', title: 'U2' 
 assert(wP2.isMounted(), 'update re-mounts')
 assert(lastAppended.innerHTML.includes('U1') && lastAppended.innerHTML.includes('U2'), 'update applies new ads')
 
-// 10. 移动端：默认展示，默认落在左下角
+// 10. 移动端：默认展示，两端都落在左侧垂直居中
 global.matchMedia = () => ({ matches: true })
 const wMobile = new FA({ ads: [{ src: 'm.jpg', title: 'M' }] })
 assert(wMobile.isMounted() === true, 'renders on mobile by default')
-assert(lastAppended.dataset.position === 'left-bottom', 'defaults to left-bottom on mobile')
+assert(lastAppended.dataset.position === 'left-center', 'defaults to left-center on mobile as well')
 const wMobileHidden = new FA({ ads: [{ src: 'm.jpg', title: 'M' }], hideOnMobile: true })
 assert(wMobileHidden.isMounted() === false, 'hideOnMobile:true hides on mobile')
 

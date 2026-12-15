@@ -7,8 +7,9 @@
  * 2. 全局配置 —— window.__FLOATING_AD_OPTIONS__ = {...} + 一行 script（无标签时自动注入）
  * 3. JS 调用 —— el.setAttribute('ads-json', JSON.stringify([...]))
  *
- * 注意：广告浮窗没有默认素材，零配置不会注入空白卡片。
- * 样式内联进 shadow DOM，外部可通过 :host 上的 --fa-* CSS 变量定制。
+ * 注意：组件内置默认广告（src/defaults.ts），页面只要引入脚本、什么都不用配置
+ * 就会自动注入左侧浮窗；显式传空广告 / <html data-fa-auto="false"> 可关闭。
+ * 标签属性 / 全局配置传入的广告优先于内置默认广告。
  */
 import {
   FloatingAd,
@@ -16,6 +17,7 @@ import {
   type FloatingAdOptions,
   type FloatingAdTheme
 } from './FloatingAd'
+import { DEFAULT_AD_LABEL } from './defaults'
 import styles from './styles.css'
 
 const TAG = 'floating-ad'
@@ -171,6 +173,9 @@ export class FloatingAdElement extends HTMLElement {
     const jsonAds = parseAdsJson(get('ads-json'))
     const single = this.readSingleAd()
     const ads = jsonAds ?? (single ? [single] : global.ads)
+    // 标签与全局配置都没给广告数据时，FloatingAd 会回退到内置默认广告，
+    // 此时「广告」标识默认显示；标签属性 / 全局 adLabel 仍优先。
+    const usingBuiltinAds = jsonAds === null && single === null && !Array.isArray(global.ads)
 
     const fit = get('image-fit')
     const imageFit: FloatingAdOptions['imageFit'] =
@@ -187,7 +192,10 @@ export class FloatingAdElement extends HTMLElement {
       offset: sizeAttr(this, 'offset') ?? global.offset,
       imageFit,
       imageSize: sizeAttr(this, 'image-size') ?? global.imageSize,
-      adLabel: resolveAdLabel(get('ad-label'), global.adLabel ?? false),
+      adLabel: resolveAdLabel(
+        get('ad-label'),
+        global.adLabel ?? (usingBuiltinAds ? DEFAULT_AD_LABEL : false)
+      ),
       theme: { ...(global.theme ?? {}), ...theme }
     }
   }
@@ -214,13 +222,13 @@ export class FloatingAdElement extends HTMLElement {
 }
 
 /** 共存策略：页面有 <floating-ad> 标签则按标签渲染（define 时自动 upgrade）；
- *  没有标签、且提供了全局广告配置时才自动注入 —— 不注入空白卡片 */
+ *  没有标签时自动注入一个 <floating-ad>（组件已内置默认广告，零配置即展示）。
+ *  `data-fa-auto="false"` 可关闭自动注入；显式空广告时虽注入但不渲染任何节点。 */
 function autoInit(): void {
   const doc = document.documentElement
   if (doc?.getAttribute('data-fa-auto') === 'false') return
   if (document.querySelector(TAG)) return
   if ((window as unknown as Record<string, unknown>)[AUTO_FLAG]) return
-  if (!readGlobal()) return
   ;(window as unknown as Record<string, unknown>)[AUTO_FLAG] = true
 
   const el = document.createElement(TAG)

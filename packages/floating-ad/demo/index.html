@@ -116,7 +116,7 @@
 <body>
   <header>
     <h1>floating-ad 演示站 <span class="badge">&lt;floating-ad&gt; Web Component</span></h1>
-    <p>极简 · 零依赖 · 左侧广告浮窗。左侧悬浮卡片即组件实例，面板改参数即时热更新。<br />当前未配置广告：左侧不渲染任何节点，填入广告数据后才会展示。</p>
+    <p>极简 · 零依赖 · 左侧广告浮窗。组件内置默认广告，零配置引入脚本即自动展示；左侧悬浮卡片即组件实例，面板改参数即时热更新。</p>
   </header>
 
   <main>
@@ -154,9 +154,9 @@
         </select>
       </div>
       <div class="field">
-        <label for="adLabel">广告标识 ad-label（默认不显示）</label>
-        <input type="text" id="adLabel" value="" placeholder="留空不显示，填「广告」显示角标" />
-        <div class="hint">默认关闭；填入文字后压首图左上角，不占行高</div>
+        <label for="adLabel">广告标识 ad-label（内置广告默认「广告」）</label>
+        <input type="text" id="adLabel" value="广告" placeholder="留空则关闭角标，填「广告」显示" />
+        <div class="hint">内置广告默认显示；清空即显式关闭（ad-label="false"）</div>
       </div>
       <div class="field">
         <label style="font-weight:400; font-size:13px;">
@@ -190,7 +190,14 @@
     <section class="docs">
       <h2>快速上手（Script 注入 · 改一处全站生效）</h2>
 
-      <h3>方式一：最小用法（只填图 + 跳转，其余全用默认）</h3>
+      <h3>方式零：零配置（一行 script，自动展示内置默认广告）</h3>
+      <pre><code>&lt;script src="https://unpkg.com/@wu529778790/floating-ad@latest/dist/floating-ad.wc.js"&gt;&lt;/script&gt;</code></pre>
+      <div class="note" style="margin-top:0">
+        什么都不用配置：没有 <code>&lt;floating-ad&gt;</code> 标签、没有全局选项时，组件会自动注入左侧浮窗并展示<b>内置默认广告</b>（素材在组件源码 <code>src/defaults.ts</code> 统一维护，改一处所有引用站点自动生效）。
+        内置广告默认带「广告」标识。
+      </div>
+
+      <h3>方式一：自定义单条广告（覆盖内置素材，其余全用默认）</h3>
       <pre><code>&lt;floating-ad
   ad-src="https://example.com/ad.png"
   ad-href="https://example.com"&gt;
@@ -237,10 +244,12 @@ import FloatingAd from '@wu529778790/floating-ad'
 import '@wu529778790/floating-ad/style.css'
 new FloatingAd({ ads: [{ src: '/ad.png', title: '示例广告', href: 'https://example.com' }] })</code></pre>
 
-      <h3>字段不填会怎样（除 ad-src 外全部可选）</h3>
+      <h3>字段不填会怎样（除自定义素材的 ad-src 外全部可选）</h3>
       <div class="note" style="margin-top:0">
-        <b>ad-src 是唯一必填项</b>：不填 → 这条广告不渲染。组件<b>没有内置默认素材</b>，所以不会出现空白广告位或占位图。
+        <b>不传任何广告数据 → 自动使用组件内置默认广告</b>（不会出现空白广告位）。
+        想关闭广告：显式传空数组（<code>ads: []</code> / <code>ads-json="[]"</code>），或给 <code>&lt;html&gt;</code> 加 <code>data-fa-auto="false"</code> 停止无标签自动注入。
         <ul style="margin:8px 0 0; padding-left:18px; line-height:1.9">
+          <li>自定义单条广告时 <code>ad-src</code> 必填：空白视为未提供，会回退内置默认广告</li>
           <li><code>ad-title</code> / <code>ad-desc</code> 不填 → 图下无文字，纯图卡片</li>
           <li><code>ad-href</code> 不填 → 图片不可点击（渲染成 <code>div</code> 而不是 <code>a</code>）</li>
           <li><code>ad-badge</code> 不填 → 无角标</li>
@@ -255,7 +264,7 @@ new FloatingAd({ ads: [{ src: '/ad.png', title: '示例广告', href: 'https://e
         <code>image-fit</code> <code>image-size</code>
         <code>ad-src/-title/-desc/-href/-target/-badge</code> <code>ads-json</code>
         <code>theme-bg</code> <code>theme-accent</code> <code>theme-radius</code> <code>theme-border</code>
-        <br>没有广告数据时不渲染任何节点；不想自动注入：给 <code>&lt;html&gt;</code> 加 <code>data-fa-auto="false"</code>。
+        <br>显式传入空广告时不渲染任何节点；不想自动注入：给 <code>&lt;html&gt;</code> 加 <code>data-fa-auto="false"</code>。
         样式已隔离在 shadow DOM，外部可用 <code>--fa-*</code> 变量覆盖。
         <br>备选（GitHub 直连，push 即生效、不依赖 npm 发布）：
         <code>https://cdn.jsdmirror.com/gh/wu529778790/components@main/cdn/floating-ad.wc.js</code>
@@ -263,17 +272,15 @@ new FloatingAd({ ads: [{ src: '/ad.png', title: '示例广告', href: 'https://e
     </section>
   </main>
 
-  <!-- 声明式标签：本页用标签模式，无标签时才走自动注入 -->
+  <!-- 声明式标签：本页用标签模式演示；不写任何广告属性时同样展示组件内置默认广告 --> 
   <floating-ad id="demo-ad" position="left-center"></floating-ad>
 
-  <script src="../dist/floating-ad.wc.js?v=20261112-4"></script>
+  <script src="../dist/floating-ad.wc.js?v=20261215-1"></script>
   <script>
     const widget = document.getElementById('demo-ad')
 
-    // 演示广告数据：当前为空，左侧不渲染任何节点。
-    // 需要展示时往里加一条即可（src 必填），例如：
-    // { src: 'https://example.com/ad.png', title: '示例广告', href: 'https://example.com' }
-    const ADS = []
+    // 组件已内置默认广告（src/defaults.ts），演示页不再覆写 ads-json：
+    // 不传广告数据即展示内置素材；需要自定义时在标签上传 ads-json / ad-src。
 
     function hexToRgba(hex, alpha) {
       const n = parseInt(hex.slice(1), 16)
@@ -299,8 +306,6 @@ new FloatingAd({ ads: [{ src: '/ad.png', title: '示例广告', href: 'https://e
 
       const label = document.getElementById('adLabel').value.trim()
       widget.setAttribute('ad-label', label || 'false')
-
-      widget.setAttribute('ads-json', JSON.stringify(ADS))
 
       const custom = document.getElementById('customTheme').checked
       setOrRemove('theme-bg', custom ? hexToRgba(document.getElementById('themeBg').value, 0.96) : '')

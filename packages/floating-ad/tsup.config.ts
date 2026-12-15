@@ -22,16 +22,16 @@ export default defineConfig([
     globalName: 'FloatingAd',
     outDir: 'dist',
     footer: {
-      // 广告浮窗没有默认素材：只有显式提供全局配置时才自动注入，
-      // 避免出现一张空白广告卡片
+      // 组件内置默认广告：引入即展示（未传全局配置时用内置素材），
+      // data-fa-auto="false" 可禁用自动注入
       js: `
 if (typeof FloatingAd !== "undefined") {
   FloatingAd = FloatingAd.default || FloatingAd;
   var faDoc = document.documentElement;
   var faDisabled = faDoc && faDoc.getAttribute("data-fa-auto") === "false";
-  if (!faDisabled && window.__FLOATING_AD_OPTIONS__ && !window.__floatingAdAutoInit__) {
+  if (!faDisabled && !window.__floatingAdAutoInit__) {
     window.__floatingAdAutoInit__ = true;
-    new FloatingAd(window.__FLOATING_AD_OPTIONS__);
+    new FloatingAd(window.__FLOATING_AD_OPTIONS__ || {});
   }
 }`
     },

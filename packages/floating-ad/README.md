@@ -7,13 +7,14 @@
 ## 特性
 
 - 🧩 Web Component 封装，一行 `<script>` 注入、改一处全站生效
-- 🎯 声明式标签 `<floating-ad>`，属性改动即时热更新
+- 📌 **内置默认广告**：零配置引入脚本即自动展示左侧浮窗（素材集中在 `src/defaults.ts`，以后换素材只改这一处，所有引用站点自动生效）
+- 🎯 声明式标签 `<floating-ad>`，属性改动即时热更新；可覆盖内置广告或显式关闭
 - 🖼 图片正方形、铺满卡片宽度（卡片无内边距，视觉更大），`cover` / `contain` 可选，多张混排自动分隔线
-- 🏷 可选的「广告」标识（默认不显示），开启后压首图左上角、不占排版行高
+- 🏷 可选的「广告」标识（内置广告默认显示「广告」，自定义广告默认不显示），开启后压首图左上角、不占排版行高
 - 🎨 CSS 变量主题化（`--fa-*`），一行覆盖背景色 / 强调色 / 圆角 / 边框
 - 📱 移动端小一号展示（卡片 140，图片同样铺满），两端都默认落在左侧垂直居中，可配置隐藏
 - 🧹 关闭即消失，默认不记住状态（刷新必重新出现）
-- 🚫 没有广告数据时不渲染任何节点，不会留一张空白卡片
+- 🚫 显式传空广告（`ads: []` / `ads-json="[]"`）或无有效图片时不渲染任何节点，不会留一张空白卡片
 - 📦 NPM + CDN 双通道引入，TypeScript 类型齐全
 
 ## 安装
@@ -25,7 +26,19 @@ pnpm add @wu529778790/floating-ad
 
 ## 快速开始（推荐 · Web Component）
 
-### 方式一：CDN + 声明式标签（单条广告）
+### 方式零：零配置（内置默认广告，一行 script）
+
+```html
+<script src="https://unpkg.com/@wu529778790/floating-ad@latest/dist/floating-ad.wc.js"></script>
+```
+
+什么都不用配置：页面没有 `<floating-ad>` 标签、也没有全局选项时，组件自动注入左侧浮窗并展示**内置默认广告**（素材在 `src/defaults.ts` 统一维护，改一处所有引用站点自动生效；内置广告默认带「广告」标识）。
+
+- 关闭广告：显式传空广告（标签 `<floating-ad ads-json="[]"></floating-ad>` 或全局配置 `ads: []`）
+- 关闭自动注入：给 `<html>` 加 `data-fa-auto="false"`（此时只有页面中的 `<floating-ad>` 标签生效）
+- 自定义素材：用下面的 `ad-src` / `ads-json` / 全局配置覆盖，优先级：**标签属性 > 全局配置 > 内置默认广告**
+
+### 方式一：CDN + 声明式标签（自定义单条广告，覆盖内置素材）
 
 ```html
 <floating-ad
@@ -38,6 +51,8 @@ pnpm add @wu529778790/floating-ad
 <script src="https://unpkg.com/@wu529778790/floating-ad@latest/dist/floating-ad.wc.js"></script>
 ```
 
+> 自定义广告默认不显示「广告」标识，需要时加 `ad-label="广告"`。
+
 ### 方式二：多条广告（`ads-json`）
 
 ```html
@@ -48,7 +63,7 @@ pnpm add @wu529778790/floating-ad
 <script src="https://unpkg.com/@wu529778790/floating-ad@latest/dist/floating-ad.wc.js"></script>
 ```
 
-### 方式三：全局配置（无标签时自动注入）
+### 方式三：全局配置（覆盖内置默认广告）
 
 ```html
 <script>
@@ -61,8 +76,9 @@ pnpm add @wu529778790/floating-ad
 <script src="https://unpkg.com/@wu529778790/floating-ad@latest/dist/floating-ad.wc.js"></script>
 ```
 
-> **没有默认素材**：不传 `ads` / 全局配置时不会自动注入（避免空白广告卡片）。
-> 不想自动注入：给 `<html>` 加 `data-fa-auto="false"`，此时只有页面中的 `<floating-ad>` 标签生效。
+> **广告来源优先级**：标签 `ad-src` / `ads-json` > `window.__FLOATING_AD_OPTIONS__` > 组件内置默认广告（`src/defaults.ts`）。
+> 传 `ads: []` 或 `ads-json="[]"` 可显式关闭不渲染；给 `<html>` 加 `data-fa-auto="false"` 可停止无标签自动注入（此时只有页面中的 `<floating-ad>` 标签生效）。
+> 内置广告可通过 `DEFAULT_ADS` / `DEFAULT_AD_LABEL` 读取；换素材只改 `src/defaults.ts` 一处。
 >
 > 备选 CDN（GitHub 直连，push 即生效、不依赖 npm 发布）：
 > `https://cdn.jsdmirror.com/gh/wu529778790/components@main/cdn/floating-ad.wc.js`
@@ -92,10 +108,10 @@ new FloatingAd({
 | `close-persistence` | `boolean` | 关 | 打开时关闭写入 localStorage，刷新不再出现 |
 | `hide-on-mobile` | `boolean` | 关 | `<768px` 时是否隐藏（默认展示小一号浮窗） |
 | `z-index` | `number` | `9999` | 浮窗层级 |
-| `ad-label` | `string` | 不显示 | 标识文案（压在首图左上角，不占行高）；空值 / `true` 显示「广告」，`false` / `none` / `off` / `0` 关闭 |
+| `ad-label` | `string` | 内置广告：`'广告'`<br>自定义广告：不显示 | 标识文案（压在首图左上角，不占行高）；空值 / `true` 显示「广告」，`false` / `none` / `off` / `0` 关闭 |
 | `image-fit` | `string` | `'cover'` | 图片填充方式：`cover` / `contain` |
 | `image-size` | `number` | 铺满卡片宽度 | 广告图片边长上限（px，正方形）；小于卡片宽度时居中 |
-| `ad-src` | `string` | - | 单条广告图片 URL（必填，缺省不渲染） |
+| `ad-src` | `string` | - | 单条自定义广告图片 URL（自定义单条时必填；不填则回退内置默认广告） |
 | `ad-title` | `string` | - | 单条广告标题 |
 | `ad-desc` | `string` | - | 单条广告副文案 |
 | `ad-href` | `string` | - | 单条广告跳转链接 |
@@ -113,16 +129,16 @@ new FloatingAd({
 
 ### `new FloatingAd(options, container?)`
 
-**所有参数均可选**；没有有效广告时不渲染。
+**所有参数均可选**；不传 `ads` 时使用组件内置默认广告，显式传 `ads: []` 或不含有效图片的广告时不渲染。
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `ads` | `FloatingAdItem[]` | `[]` | 广告列表，见下 |
+| `ads` | `FloatingAdItem[]` | 组件内置默认广告 | 不传则使用内置默认广告（`src/defaults.ts`）；传 `[]` 不渲染；传数组则覆盖内置素材 |
 | `position` | `Position` | `'left-center'`（桌面/移动一致） | 位置 |
 | `closePersistence` | `boolean` | `false` | `true` 时关闭写入 localStorage，刷新不再出现 |
-| `hideOnMobile` | `boolean` | `true` | `<768px` 时不渲染 |
+| `hideOnMobile` | `boolean` | `false` | `<768px` 时不渲染 |
 | `zIndex` | `number` | `9999` | 浮窗层级 |
-| `adLabel` | `string \| false` | `false` | 标识文案，默认不显示；传字符串如 `'广告'` 显示 |
+| `adLabel` | `string \| false` | 内置广告 `'广告'`<br>自定义广告 `false` | 标识文案；显式传字符串如 `'广告'` 显示，传 `false` 关闭 |
 | `width` | `number` | 桌面 150<br>移动 140 | 宽度（px） |
 | `offset` | `number` | 桌面 16<br>移动 12 | 距边缘（px） |
 | `imageFit` | `'cover' \| 'contain'` | `'cover'` | 图片填充 |
