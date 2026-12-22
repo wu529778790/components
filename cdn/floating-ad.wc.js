@@ -1,4 +1,4 @@
-/* @wu529778790/floating-ad v0.1.8 */
+/* @wu529778790/floating-ad v0.1.9 */
 "use strict";
 (() => {
   // src/defaults.ts
@@ -10,7 +10,7 @@
       target: "_blank"
     },
     {
-      src: "https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/blog/tencent-cloud-square-20261222.jpg",
+      src: "https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/blog/tencent-cloud-square-20261222-v2.jpg",
       href: "https://cloud.tencent.com/act/cps/redirect?redirect=2446&cps_key=89dbec22d9c2065323af8ef35a1f0370",
       alt: "\u817E\u8BAF\u4E91 \xB7 \u4E91\u4EA7\u54C1\u7CBE\u9009\u798F\u5229\uFF0C\u4E91\u670D\u52A1\u5668\u3001\u6570\u636E\u5E93\u7B49\u591A\u6B3E\u4EA7\u54C1\u7279\u60E0",
       target: "_blank"
