@@ -54,7 +54,15 @@ assert(wBuiltin.isMounted() === true, 'mounts with built-in default ad when ads 
 assert(lastAppended.innerHTML.includes('qwen-office-square-20261215.png'), 'builtin default ad image rendered')
 assert(lastAppended.innerHTML.includes('utm_content=banner3405'), 'builtin default ad link rendered')
 assert(lastAppended.innerHTML.includes('kuaishou-square-20261215.png') === false, 'kuaishou ad removed from built-in defaults')
-assert(lastAppended.innerHTML.includes('fa-divider') === false, 'built-in defaults contain only one ad')
+assert(lastAppended.innerHTML.includes('tencent-cloud-square-20261222.jpg'), 'builtin tencent cloud ad image rendered')
+assert(lastAppended.innerHTML.includes('redirect=2446'), 'builtin tencent cloud ad link rendered')
+assert(lastAppended.innerHTML.includes('cps_key=89dbec22d9c2065323af8ef35a1f0370'), 'builtin tencent cloud ad keeps cps key')
+assert(lastAppended.innerHTML.includes('fa-divider') === true, 'built-in defaults contain two ads with divider')
+assert(
+  lastAppended.innerHTML.indexOf('qwen-office-square-20261215.png') <
+    lastAppended.innerHTML.indexOf('tencent-cloud-square-20261222.jpg'),
+  'qwen office ad stays above tencent cloud ad'
+)
 assert(lastAppended.innerHTML.includes('fa-label') === false, 'builtin default ad hides label by default')
 // 显式传空广告仍不渲染空白卡片
 const wEmptyArr = new FA({ ads: [] })

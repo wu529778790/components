@@ -18,5 +18,11 @@ export const DEFAULT_ADS: readonly FloatingAdItem[] = [
     href: 'https://qwenwork.cn/download?utm_source=rentuibang&utm_content=banner3405',
     alt: '千问办公 · AI 生成文档与 PPT，电脑端下载体验',
     target: '_blank'
+  },
+  {
+    src: 'https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/blog/tencent-cloud-square-20261222.jpg',
+    href: 'https://cloud.tencent.com/act/cps/redirect?redirect=2446&cps_key=89dbec22d9c2065323af8ef35a1f0370',
+    alt: '腾讯云 · 云产品精选福利，云服务器、数据库等多款产品特惠',
+    target: '_blank'
   }
 ]
