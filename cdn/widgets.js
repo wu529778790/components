@@ -456,7 +456,7 @@ a.fa-item:hover .fa-img {
 
 .fa-divider {
   height: 1px;
-  margin: 8px 12px;
+  margin: 4px 12px;
   background: var(--fa-border);
 }
 
