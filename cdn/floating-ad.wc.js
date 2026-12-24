@@ -1,4 +1,4 @@
-/* @wu529778790/floating-ad v0.1.9 */
+/* @wu529778790/floating-ad v0.1.10 */
 "use strict";
 (() => {
   // src/defaults.ts

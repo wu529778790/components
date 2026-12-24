@@ -8,7 +8,14 @@
       title: "\u516C\u4F17\u53F7",
       desc: "\u5173\u6CE8\u516C\u4F17\u53F7\u9632\u5931\u8054"
     },
-    // 第二个区块：按需开启（字段名仍叫 donate，保持旧配置兼容）
+    // QQ 群：默认展示，点击二维码可直接跳转加群链接
+    qq: {
+      src: "https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/blog/img.shenzjd.com-20261219-190708-ogri.png",
+      title: "QQ\u7FA4",
+      desc: "\u626B\u7801\u6216\u70B9\u51FB\u52A0\u5165",
+      href: "https://qm.qq.com/q/dV0X80UB0c"
+    },
+    // 额外区块：按需开启（字段名仍叫 donate，保持旧配置兼容）
     donate: {
       src: "https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/img.shenzjd.com-20261210-101944-a5tc.png",
       title: "\u817E\u8BAF\u9891\u9053",
@@ -108,6 +115,7 @@
       this.opts.hideOnMobile = fresh.opts.hideOnMobile;
       this.opts.zIndex = fresh.opts.zIndex;
       this.opts.wechat = fresh.opts.wechat;
+      this.opts.qq = fresh.opts.qq;
       this.opts.donate = fresh.opts.donate;
       this.opts.links = fresh.opts.links;
       this.el = fresh.el;
@@ -116,17 +124,20 @@
     resolve(options) {
       var _a, _b, _c, _d, _e, _f, _g;
       const block = (b, key) => {
-        var _a2, _b2, _c2;
+        var _a2, _b2, _c2, _d2;
         const def = DEFAULT_BLOCKS[key];
         return {
           src: (_a2 = b == null ? void 0 : b.src) != null ? _a2 : def.src,
           title: (_b2 = b == null ? void 0 : b.title) != null ? _b2 : def.title,
-          desc: (_c2 = b == null ? void 0 : b.desc) != null ? _c2 : def.desc
+          desc: (_c2 = b == null ? void 0 : b.desc) != null ? _c2 : def.desc,
+          href: (_d2 = b == null ? void 0 : b.href) != null ? _d2 : def.href
         };
       };
       return {
         wechat: block(options.wechat, "wechat"),
-        // 第二区块按需渲染：未显式配置时不展示（默认只有公众号）
+        // QQ 群区块默认启用；显式传 false 才关闭
+        qq: options.qq === false ? null : block(options.qq, "qq"),
+        // 额外区块按需渲染：未显式配置时不展示
         donate: options.donate ? block(options.donate, "donate") : null,
         position: (_a = options.position) != null ? _a : "right-center",
         closePersistence: (_b = options.closePersistence) != null ? _b : false,
@@ -139,7 +150,7 @@
     }
     render(container = document.body) {
       var _a;
-      const { wechat, donate, position, zIndex, themeOverrides, links } = this.opts;
+      const { wechat, qq, donate, position, zIndex, themeOverrides, links } = this.opts;
       const root = document.createElement("div");
       root.className = "fq-widget";
       root.dataset.position = position;
@@ -153,23 +164,13 @@
       for (const [key, value] of overrides) {
         if (value !== void 0) root.style.setProperty(key, value);
       }
+      const blocks = [wechat, qq, donate].filter(
+        (b) => b !== null && b !== void 0
+      );
+      const blocksHtml = blocks.map(renderSection).join('<div class="fq-divider" role="separator"></div>');
       root.innerHTML = `
       <button class="fq-close" type="button" aria-label="\u5173\u95ED\u6D6E\u7A97">${CLOSE_SVG}</button>
-      <div class="fq-section">
-        <div class="fq-qr">
-          <img class="fq-img" src="${escapeAttr(wechat.src)}" alt="${escapeAttr(wechat.title)}" loading="lazy" />
-        </div>
-        <p class="fq-label">${escapeHtml(wechat.title)}</p>
-        ${wechat.desc ? `<p class="fq-desc">${escapeHtml(wechat.desc)}</p>` : ""}
-      </div>
-      ${donate ? `<div class="fq-divider" role="separator"></div>
-      <div class="fq-section">
-        <div class="fq-qr">
-          <img class="fq-img" src="${escapeAttr(donate.src)}" alt="${escapeAttr(donate.title)}" loading="lazy" />
-        </div>
-        <p class="fq-label">${escapeHtml(donate.title)}</p>
-        ${donate.desc ? `<p class="fq-desc">${escapeHtml(donate.desc)}</p>` : ""}
-      </div>` : ""}
+      ${blocksHtml}
       ${links.length ? `<div class="fq-links">${links.map(
         (link) => {
           var _a2;
@@ -186,6 +187,16 @@
     }
   };
   var CLOSE_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  function renderSection(block) {
+    const inner = `
+        <div class="fq-qr">
+          <img class="fq-img" src="${escapeAttr(block.src)}" alt="${escapeAttr(block.title)}" loading="lazy" />
+        </div>
+        <p class="fq-label">${escapeHtml(block.title)}</p>
+        ${block.desc ? `<p class="fq-desc">${escapeHtml(block.desc)}</p>` : ""}
+      `;
+    return block.href ? `<a class="fq-section fq-section-link" href="${escapeAttr(block.href)}" target="_blank" rel="noopener noreferrer" title="${escapeAttr(block.title)}">${inner}</a>` : `<div class="fq-section">${inner}</div>`;
+  }
   function escapeHtml(value) {
     return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
@@ -194,7 +205,7 @@
   }
 
   // src/styles.css
-  var styles_default = '.fq-widget {\n  --fq-bg: rgba(255, 255, 255, 0.96);\n  --fq-accent: #333;\n  --fq-radius: 12px;\n  --fq-border: rgba(0, 0, 0, 0.1);\n  --fq-offset: 16px;\n  --fq-width: 150px;\n\n  position: fixed;\n  z-index: 9999;\n  box-sizing: border-box;\n  width: var(--fq-width);\n  padding: 14px;\n  background: var(--fq-bg);\n  border: 1px solid var(--fq-border);\n  border-radius: var(--fq-radius);\n  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);\n  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,\n    "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",\n    sans-serif;\n  color: var(--fq-accent);\n  line-height: 1.5;\n  color-scheme: light dark;\n}\n\n.fq-widget[data-position="right-bottom"] {\n  right: var(--fq-offset);\n  bottom: var(--fq-offset);\n}\n\n.fq-widget[data-position="right-top"] {\n  right: var(--fq-offset);\n  top: var(--fq-offset);\n}\n\n.fq-widget[data-position="left-bottom"] {\n  left: var(--fq-offset);\n  bottom: var(--fq-offset);\n}\n\n.fq-widget[data-position="left-top"] {\n  left: var(--fq-offset);\n  top: var(--fq-offset);\n}\n\n.fq-widget[data-position="right-center"] {\n  right: var(--fq-offset);\n  top: 50%;\n  transform: translateY(-50%);\n}\n\n.fq-widget[data-position="left-center"] {\n  left: var(--fq-offset);\n  top: 50%;\n  transform: translateY(-50%);\n}\n\n.fq-close {\n  position: absolute;\n  top: -2px;\n  right: -2px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  margin: 0;\n  border: none;\n  border-radius: 50%;\n  background: transparent;\n  color: rgba(0, 0, 0, 0.35);\n  cursor: pointer;\n  transition: color 0.15s ease, opacity 0.15s ease;\n}\n\n.fq-close:hover {\n  color: rgba(0, 0, 0, 0.7);\n}\n\n/* \u89E6\u5C4F\u8BBE\u5907\uFF08\u65E0 hover\uFF09\uFF1A\u5173\u95ED\u6309\u94AE\u5E38\u663E\uFF0C\u4FDD\u8BC1\u53EF\u5173\u95ED */\n.fq-close {\n  opacity: 1;\n}\n\n/* \u652F\u6301 hover \u7684\u8BBE\u5907\uFF08\u9F20\u6807\uFF09\uFF1A\u5E73\u65F6\u9690\u85CF\uFF0C\u60AC\u505C\u5361\u7247\u65F6\u6D6E\u73B0 */\n@media (hover: hover) and (pointer: fine) {\n  .fq-close {\n    opacity: 0;\n    pointer-events: none;\n  }\n  .fq-widget:hover .fq-close,\n  .fq-close:focus-visible {\n    opacity: 1;\n    pointer-events: auto;\n  }\n}\n\n.fq-section {\n  text-align: center;\n}\n\n.fq-qr {\n  overflow: hidden;\n  border-radius: 4px;\n}\n\n.fq-img {\n  display: block;\n  width: 100%;\n  height: auto;\n}\n\n.fq-label {\n  margin: 8px 0 0;\n  font-size: 12px;\n  font-weight: 500;\n  color: var(--fq-accent);\n}\n\n.fq-desc {\n  margin: 2px 0 0;\n  font-size: 11px;\n  color: rgba(0, 0, 0, 0.45);\n}\n\n.fq-divider {\n  height: 1px;\n  margin: 10px 0;\n  background: var(--fq-border);\n}\n\n/* \u5E95\u90E8\u793E\u4EA4\u94FE\u63A5\uFF08Telegram / GitHub / X \u7B49\uFF09 */\n.fq-links {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n  margin-top: 10px;\n  padding-top: 10px;\n  border-top: 1px solid var(--fq-border);\n}\n\n.fq-link {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  border-radius: 50%;\n  color: rgba(0, 0, 0, 0.45);\n  text-decoration: none;\n  transition: color 0.15s ease, background 0.15s ease;\n}\n\n.fq-link:hover {\n  color: var(--fq-accent);\n  background: rgba(0, 0, 0, 0.05);\n}\n\n.fq-link svg {\n  display: block;\n}\n\n.fq-link-img {\n  width: 16px;\n  height: 16px;\n}\n\n.fq-link-txt {\n  font-size: 12px;\n  line-height: 1;\n}\n\n@media (max-width: 767px) {\n  .fq-widget {\n    width: 120px;\n    padding: 10px;\n  }\n}\n\n/* \u8DDF\u968F\u7CFB\u7EDF\u6DF1\u8272\u6A21\u5F0F \u2014\u2014 \u5FC5\u987B\u653E\u6587\u4EF6\u672B\u5C3E\uFF0C\u786E\u4FDD\u4F18\u5148\u7EA7\u9AD8\u4E8E\u4E0A\u9762\u7684\u6D45\u8272\u89C4\u5219\n   (\u4EC5\u5F71\u54CD\u9ED8\u8BA4\u503C\uFF1B\u7528\u6237\u663E\u5F0F\u8BBE\u7F6E\u7684 --fq-* inline \u53D8\u91CF\u4ECD\u4F18\u5148) */\n@media (prefers-color-scheme: dark) {\n  .fq-widget {\n    --fq-bg: rgba(28, 28, 30, 0.96);\n    --fq-accent: rgba(255, 255, 255, 0.92);\n    --fq-border: rgba(255, 255, 255, 0.14);\n    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);\n  }\n\n  .fq-close {\n    color: rgba(255, 255, 255, 0.4);\n  }\n\n  .fq-close:hover {\n    color: rgba(255, 255, 255, 0.8);\n  }\n\n  .fq-desc {\n    color: rgba(255, 255, 255, 0.55);\n  }\n\n  .fq-link {\n    color: rgba(255, 255, 255, 0.5);\n  }\n\n  .fq-link:hover {\n    color: var(--fq-accent);\n    background: rgba(255, 255, 255, 0.08);\n  }\n}\n';
+  var styles_default = '.fq-widget {\n  --fq-bg: rgba(255, 255, 255, 0.96);\n  --fq-accent: #333;\n  --fq-radius: 12px;\n  --fq-border: rgba(0, 0, 0, 0.1);\n  --fq-offset: 16px;\n  --fq-width: 150px;\n\n  position: fixed;\n  z-index: 9999;\n  box-sizing: border-box;\n  width: var(--fq-width);\n  padding: 14px;\n  background: var(--fq-bg);\n  border: 1px solid var(--fq-border);\n  border-radius: var(--fq-radius);\n  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);\n  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,\n    "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",\n    sans-serif;\n  color: var(--fq-accent);\n  line-height: 1.5;\n  color-scheme: light dark;\n}\n\n.fq-widget[data-position="right-bottom"] {\n  right: var(--fq-offset);\n  bottom: var(--fq-offset);\n}\n\n.fq-widget[data-position="right-top"] {\n  right: var(--fq-offset);\n  top: var(--fq-offset);\n}\n\n.fq-widget[data-position="left-bottom"] {\n  left: var(--fq-offset);\n  bottom: var(--fq-offset);\n}\n\n.fq-widget[data-position="left-top"] {\n  left: var(--fq-offset);\n  top: var(--fq-offset);\n}\n\n.fq-widget[data-position="right-center"] {\n  right: var(--fq-offset);\n  top: 50%;\n  transform: translateY(-50%);\n}\n\n.fq-widget[data-position="left-center"] {\n  left: var(--fq-offset);\n  top: 50%;\n  transform: translateY(-50%);\n}\n\n.fq-close {\n  position: absolute;\n  top: -2px;\n  right: -2px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  margin: 0;\n  border: none;\n  border-radius: 50%;\n  background: transparent;\n  color: rgba(0, 0, 0, 0.35);\n  cursor: pointer;\n  transition: color 0.15s ease, opacity 0.15s ease;\n}\n\n.fq-close:hover {\n  color: rgba(0, 0, 0, 0.7);\n}\n\n/* \u89E6\u5C4F\u8BBE\u5907\uFF08\u65E0 hover\uFF09\uFF1A\u5173\u95ED\u6309\u94AE\u5E38\u663E\uFF0C\u4FDD\u8BC1\u53EF\u5173\u95ED */\n.fq-close {\n  opacity: 1;\n}\n\n/* \u652F\u6301 hover \u7684\u8BBE\u5907\uFF08\u9F20\u6807\uFF09\uFF1A\u5E73\u65F6\u9690\u85CF\uFF0C\u60AC\u505C\u5361\u7247\u65F6\u6D6E\u73B0 */\n@media (hover: hover) and (pointer: fine) {\n  .fq-close {\n    opacity: 0;\n    pointer-events: none;\n  }\n  .fq-widget:hover .fq-close,\n  .fq-close:focus-visible {\n    opacity: 1;\n    pointer-events: auto;\n  }\n}\n\n.fq-section {\n  text-align: center;\n}\n\n/* \u53EF\u70B9\u51FB\u533A\u5757\uFF08\u5982 QQ \u7FA4\uFF09\uFF1A\u6574\u5757\u8DF3\u8F6C\u52A0\u7FA4\u94FE\u63A5 */\n.fq-section-link {\n  display: block;\n  color: inherit;\n  text-decoration: none;\n}\n\n.fq-section-link .fq-qr {\n  transition: opacity 0.15s ease;\n}\n\n.fq-section-link:hover .fq-qr {\n  opacity: 0.85;\n}\n\n.fq-section-link:hover .fq-label {\n  text-decoration: underline;\n}\n\n.fq-qr {\n  overflow: hidden;\n  border-radius: 4px;\n}\n\n.fq-img {\n  display: block;\n  width: 100%;\n  height: auto;\n}\n\n.fq-label {\n  margin: 8px 0 0;\n  font-size: 12px;\n  font-weight: 500;\n  color: var(--fq-accent);\n}\n\n.fq-desc {\n  margin: 2px 0 0;\n  font-size: 11px;\n  color: rgba(0, 0, 0, 0.45);\n}\n\n.fq-divider {\n  height: 1px;\n  margin: 10px 0;\n  background: var(--fq-border);\n}\n\n/* \u5E95\u90E8\u793E\u4EA4\u94FE\u63A5\uFF08Telegram / GitHub / X \u7B49\uFF09 */\n.fq-links {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n  margin-top: 10px;\n  padding-top: 10px;\n  border-top: 1px solid var(--fq-border);\n}\n\n.fq-link {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  border-radius: 50%;\n  color: rgba(0, 0, 0, 0.45);\n  text-decoration: none;\n  transition: color 0.15s ease, background 0.15s ease;\n}\n\n.fq-link:hover {\n  color: var(--fq-accent);\n  background: rgba(0, 0, 0, 0.05);\n}\n\n.fq-link svg {\n  display: block;\n}\n\n.fq-link-img {\n  width: 16px;\n  height: 16px;\n}\n\n.fq-link-txt {\n  font-size: 12px;\n  line-height: 1;\n}\n\n@media (max-width: 767px) {\n  .fq-widget {\n    width: 120px;\n    padding: 10px;\n  }\n}\n\n/* \u8DDF\u968F\u7CFB\u7EDF\u6DF1\u8272\u6A21\u5F0F \u2014\u2014 \u5FC5\u987B\u653E\u6587\u4EF6\u672B\u5C3E\uFF0C\u786E\u4FDD\u4F18\u5148\u7EA7\u9AD8\u4E8E\u4E0A\u9762\u7684\u6D45\u8272\u89C4\u5219\n   (\u4EC5\u5F71\u54CD\u9ED8\u8BA4\u503C\uFF1B\u7528\u6237\u663E\u5F0F\u8BBE\u7F6E\u7684 --fq-* inline \u53D8\u91CF\u4ECD\u4F18\u5148) */\n@media (prefers-color-scheme: dark) {\n  .fq-widget {\n    --fq-bg: rgba(28, 28, 30, 0.96);\n    --fq-accent: rgba(255, 255, 255, 0.92);\n    --fq-border: rgba(255, 255, 255, 0.14);\n    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);\n  }\n\n  .fq-close {\n    color: rgba(255, 255, 255, 0.4);\n  }\n\n  .fq-close:hover {\n    color: rgba(255, 255, 255, 0.8);\n  }\n\n  .fq-desc {\n    color: rgba(255, 255, 255, 0.55);\n  }\n\n  .fq-link {\n    color: rgba(255, 255, 255, 0.5);\n  }\n\n  .fq-link:hover {\n    color: var(--fq-accent);\n    background: rgba(255, 255, 255, 0.08);\n  }\n}\n';
 
   // src/web-component.ts
   var TAG = "floating-qr";
@@ -249,6 +260,11 @@
         "wechat-src",
         "wechat-title",
         "wechat-desc",
+        "qq",
+        "qq-src",
+        "qq-title",
+        "qq-desc",
+        "qq-href",
         "donate-src",
         "donate-title",
         "donate-desc",
@@ -290,17 +306,21 @@
         const v = get(attr);
         if (v !== null) theme[key] = v;
       }
-      const block = (prefix, fallback) => {
+      const block = (prefix, fallback, withHref = false) => {
         const src = get(`${prefix}-src`);
         const title = get(`${prefix}-title`);
         const desc = get(`${prefix}-desc`);
-        if (src === null && title === null && desc === null) return fallback;
+        const href = withHref ? get(`${prefix}-href`) : null;
+        if (src === null && title === null && desc === null && href === null) return fallback;
         const b = {};
         if (src !== null) b.src = src;
         if (title !== null) b.title = title;
         if (desc !== null) b.desc = desc;
+        if (href !== null) b.href = href;
         return b;
       };
+      const qqAttr = get("qq");
+      const qqDisabled = qqAttr !== null && ["false", "0", "off", "none"].includes(qqAttr.trim().toLowerCase());
       const attrHrefs = get("link-hrefs");
       const attrParsed = parseLinkHrefs(attrHrefs);
       return {
@@ -311,6 +331,7 @@
         zIndex: numAttr(this, "z-index", (_e = global.zIndex) != null ? _e : 9999),
         theme: { ...(_f = global.theme) != null ? _f : {}, ...theme },
         wechat: block("wechat", global.wechat),
+        qq: qqDisabled ? false : block("qq", global.qq, true),
         donate: block("donate", global.donate),
         links: attrParsed != null ? attrParsed : global.links
       };
