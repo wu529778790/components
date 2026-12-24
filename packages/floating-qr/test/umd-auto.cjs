@@ -73,6 +73,7 @@ const env1 = makeEnv({ fqAuto: undefined })
 assert(typeof env1.context.FloatingQR === 'function', 'window.FloatingQR is a class')
 assert(env1.lastAppended !== null, 'auto-initialized on script load')
 assert(env1.lastAppended.className === 'fq-widget', 'appended element is the widget root')
+assert(env1.lastAppended.innerHTML.includes('qm.qq.com'), 'default QQ group block included')
 
 // 2. guard: only auto-inits once
 vm.runInNewContext(UMD, env1.context)

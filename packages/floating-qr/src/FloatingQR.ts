@@ -7,13 +7,24 @@ export type Position =
   | 'left-center'
 
 export interface FloatingQRBlock {
-  /** 二维码图片 URL（可选，缺省使用组件内置的公众号/腾讯频道默认图） */
+  /** 二维码图片 URL（可选，缺省使用组件内置的公众号/QQ群默认图） */
   src?: string
   /** 区块标题文案 */
   title?: string
   /** 区块副文案（可选，不传则不显示） */
   desc?: string
+  /** 点击区块跳转的链接（可选，如 QQ 群加入链接） */
+  href?: string
 }
+
+interface ResolvedBlock {
+  src: string
+  title: string
+  desc: string
+  href?: string
+}
+
+type BlockKey = 'wechat' | 'qq' | 'donate'
 
 export interface FloatingQRTheme {
   /** 浮窗背景色 */
@@ -39,7 +50,9 @@ export interface FloatingQRLink {
 export interface FloatingQROptions {
   /** 公众号区块（可选，缺省使用默认公众号二维码） */
   wechat?: FloatingQRBlock
-  /** 第二个二维码区块（可选，不传则不渲染；显示在公众号下方） */
+  /** QQ 群区块（可选，默认启用内置 QQ 群二维码与加群链接；传 false 可关闭） */
+  qq?: FloatingQRBlock | false
+  /** 额外区块（可选，不传则不渲染；显示在 QQ 群下方） */
   donate?: FloatingQRBlock
   /** 浮窗位置，默认 right-center */
   position?: Position
@@ -56,9 +69,11 @@ export interface FloatingQROptions {
 }
 
 interface ResolvedOptions {
-  wechat: Required<FloatingQRBlock>
-  /** 第二个二维码区块（不传则为 null，不渲染） */
-  donate: Required<FloatingQRBlock> | null
+  wechat: ResolvedBlock
+  /** QQ 群区块（默认启用，传 false 时关闭） */
+  qq: ResolvedBlock | null
+  /** 额外二维码区块（不传则为 null，不渲染） */
+  donate: ResolvedBlock | null
   position: Position
   closePersistence: boolean
   hideOnMobile: boolean
@@ -69,13 +84,20 @@ interface ResolvedOptions {
   links: FloatingQRLink[]
 }
 
-const DEFAULT_BLOCKS: Record<'wechat' | 'donate', Required<FloatingQRBlock>> = {
+const DEFAULT_BLOCKS: Record<BlockKey, ResolvedBlock> = {
   wechat: {
     src: 'https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@master/wp/1782738963299-5wrchz.jpg',
     title: '公众号',
     desc: '关注公众号防失联'
   },
-  // 第二个区块：按需开启（字段名仍叫 donate，保持旧配置兼容）
+  // QQ 群：默认展示，点击二维码可直接跳转加群链接
+  qq: {
+    src: 'https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/blog/img.shenzjd.com-20261219-190708-ogri.png',
+    title: 'QQ群',
+    desc: '扫码或点击加入',
+    href: 'https://qm.qq.com/q/dV0X80UB0c'
+  },
+  // 额外区块：按需开启（字段名仍叫 donate，保持旧配置兼容）
   donate: {
     src: 'https://cdn.jsdmirror.com/gh/wu529778790/img.shenzjd.com@main/img.shenzjd.com-20261210-101944-a5tc.png',
     title: '腾讯频道',
@@ -201,6 +223,7 @@ export class FloatingQR {
     this.opts.hideOnMobile = fresh.opts.hideOnMobile
     this.opts.zIndex = fresh.opts.zIndex
     this.opts.wechat = fresh.opts.wechat
+    this.opts.qq = fresh.opts.qq
     this.opts.donate = fresh.opts.donate
     this.opts.links = fresh.opts.links
     this.el = fresh.el
@@ -208,21 +231,21 @@ export class FloatingQR {
   }
 
   private resolve(options: FloatingQROptions): ResolvedOptions {
-    const block = (
-      b: FloatingQRBlock | undefined,
-      key: 'wechat' | 'donate'
-    ): Required<FloatingQRBlock> => {
+    const block = (b: FloatingQRBlock | undefined, key: BlockKey): ResolvedBlock => {
       const def = DEFAULT_BLOCKS[key]
       return {
         src: b?.src ?? def.src,
         title: b?.title ?? def.title,
-        desc: b?.desc ?? def.desc
+        desc: b?.desc ?? def.desc,
+        href: b?.href ?? def.href
       }
     }
 
     return {
       wechat: block(options.wechat, 'wechat'),
-      // 第二区块按需渲染：未显式配置时不展示（默认只有公众号）
+      // QQ 群区块默认启用；显式传 false 才关闭
+      qq: options.qq === false ? null : block(options.qq, 'qq'),
+      // 额外区块按需渲染：未显式配置时不展示
       donate: options.donate ? block(options.donate, 'donate') : null,
       position: options.position ?? 'right-center',
       closePersistence: options.closePersistence ?? false,
@@ -235,7 +258,7 @@ export class FloatingQR {
   }
 
   private render(container: HTMLElement | ShadowRoot = document.body): void {
-    const { wechat, donate, position, zIndex, themeOverrides, links } = this.opts
+    const { wechat, qq, donate, position, zIndex, themeOverrides, links } = this.opts
 
     const root = document.createElement('div')
     root.className = 'fq-widget'
@@ -253,25 +276,16 @@ export class FloatingQR {
       if (value !== undefined) root.style.setProperty(key, value)
     }
 
+    const blocks = [wechat, qq, donate].filter(
+      (b): b is ResolvedBlock => b !== null && b !== undefined
+    )
+    const blocksHtml = blocks
+      .map(renderSection)
+      .join('<div class="fq-divider" role="separator"></div>')
+
     root.innerHTML = `
       <button class="fq-close" type="button" aria-label="关闭浮窗">${CLOSE_SVG}</button>
-      <div class="fq-section">
-        <div class="fq-qr">
-          <img class="fq-img" src="${escapeAttr(wechat.src)}" alt="${escapeAttr(wechat.title)}" loading="lazy" />
-        </div>
-        <p class="fq-label">${escapeHtml(wechat.title)}</p>
-        ${wechat.desc ? `<p class="fq-desc">${escapeHtml(wechat.desc)}</p>` : ''}
-      </div>
-      ${donate
-        ? `<div class="fq-divider" role="separator"></div>
-      <div class="fq-section">
-        <div class="fq-qr">
-          <img class="fq-img" src="${escapeAttr(donate.src)}" alt="${escapeAttr(donate.title)}" loading="lazy" />
-        </div>
-        <p class="fq-label">${escapeHtml(donate.title)}</p>
-        ${donate.desc ? `<p class="fq-desc">${escapeHtml(donate.desc)}</p>` : ''}
-      </div>`
-        : ''}
+      ${blocksHtml}
       ${links.length
         ? `<div class="fq-links">${links
             .map(
@@ -296,6 +310,19 @@ export class FloatingQR {
 
 const CLOSE_SVG =
   '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+
+function renderSection(block: ResolvedBlock): string {
+  const inner = `
+        <div class="fq-qr">
+          <img class="fq-img" src="${escapeAttr(block.src)}" alt="${escapeAttr(block.title)}" loading="lazy" />
+        </div>
+        <p class="fq-label">${escapeHtml(block.title)}</p>
+        ${block.desc ? `<p class="fq-desc">${escapeHtml(block.desc)}</p>` : ''}
+      `
+  return block.href
+    ? `<a class="fq-section fq-section-link" href="${escapeAttr(block.href)}" target="_blank" rel="noopener noreferrer" title="${escapeAttr(block.title)}">${inner}</a>`
+    : `<div class="fq-section">${inner}</div>`
+}
 
 function escapeHtml(value: string): string {
   return value

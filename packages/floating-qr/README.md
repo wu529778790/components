@@ -1,8 +1,8 @@
 # @wu529778790/floating-qr
 
-极简、零依赖的浮窗组件：在网站右侧展示「公众号二维码」，关闭后刷新页面自动重新出现。
+极简、零依赖的浮窗组件：在网站右侧展示「公众号 + QQ 群二维码」，关闭后刷新页面自动重新出现。
 
-适用于博客、文档站、个人网站等任何需要「涨粉 + 社群沉淀」的页面。第二区块默认不渲染，如需展示其他二维码，可通过 `donate` 配置（或 `donate-*` 属性）按需开启。
+适用于博客、文档站、个人网站等任何需要「涨粉 + 社群沉淀」的页面。默认展示公众号与 QQ 群两个区块（QQ 群区块支持点击跳转加群链接）；额外区块可通过 `donate` 配置（或 `donate-*` 属性）按需开启，传 `qq: false` / `qq="false"` 可关闭 QQ 群区块。
 
 ## 特性
 
@@ -26,7 +26,7 @@ pnpm add @wu529778790/floating-qr
 
 ```html
 <script src="https://unpkg.com/@wu529778790/floating-qr@latest/dist/floating-qr.wc.js"></script>
-<!-- 无需任何标签/JS，自动注入默认公众号浮窗 -->
+<!-- 无需任何标签/JS，自动注入默认浮窗（公众号 + QQ 群） -->
 ```
 
 ### 方式二：声明式标签（按需定制，属性即时热更新）
@@ -36,6 +36,7 @@ pnpm add @wu529778790/floating-qr
   position="left-bottom"
   theme-accent="#e04040"
   wechat-title="公众号"
+  qq-title="QQ群"
   donate-title="赞助支持">
 </floating-qr>
 <script src="https://unpkg.com/@wu529778790/floating-qr@latest/dist/floating-qr.wc.js"></script>
@@ -47,7 +48,9 @@ pnpm add @wu529778790/floating-qr
 <script>
   window.__FLOATING_QR_OPTIONS__ = {
     wechat: { src: 'https://.../wechat.jpg', title: '公众号' },
-    // 第二区块可选，不传则不渲染
+    // QQ 群默认展示，可覆盖文案/图片/链接；传 false 关闭
+    qq: { src: 'https://.../qq-group.png', title: 'QQ群', href: 'https://qm.qq.com/q/xxx' },
+    // 额外区块可选，不传则不渲染
     donate: { src: 'https://.../sponsor.png', title: '赞助支持' },
     theme: { bg: '#fff', accent: '#333' }
   }
@@ -66,7 +69,7 @@ pnpm add @wu529778790/floating-qr
 import FloatingQR from '@wu529778790/floating-qr'
 import '@wu529778790/floating-qr/style.css'
 
-new FloatingQR() // 零配置：只展示内置公众号二维码
+new FloatingQR() // 零配置：展示内置公众号 + QQ 群二维码
 ```
 
 ## Web Component 属性
@@ -82,8 +85,13 @@ new FloatingQR() // 零配置：只展示内置公众号二维码
 | `wechat-src` | `string` | 内置公众号二维码图 | 公众号二维码图片 URL |
 | `wechat-title` | `string` | `'公众号'` | 公众号区块标题 |
 | `wechat-desc` | `string` | `''` | 副文案，不传不显示 |
-| `donate-src` | `string` | 不渲染 | 第二区块图片 URL（设置后展示第二区块） |
-| `donate-title` | `string` | `'腾讯频道'` | 第二区块标题 |
+| `qq` | `string` | 开启 | 传 `false` / `0` / `off` / `none` 可关闭 QQ 群区块 |
+| `qq-src` | `string` | 内置 QQ 群二维码图 | QQ 群二维码图片 URL |
+| `qq-title` | `string` | `'QQ群'` | QQ 群区块标题 |
+| `qq-desc` | `string` | `'扫码或点击加入'` | 副文案，传空串不显示 |
+| `qq-href` | `string` | 内置加群链接 | 点击 QQ 群区块跳转的链接，传空串不可点击 |
+| `donate-src` | `string` | 不渲染 | 额外区块图片 URL（设置后展示额外区块） |
+| `donate-title` | `string` | `'腾讯频道'` | 额外区块标题 |
 | `donate-desc` | `string` | `''` | 副文案，不传不显示 |
 | `link-hrefs` | `string` | - | 社交链接 URL 列表，逗号分隔；自动按域名匹配内置图标 |
 | `theme-bg` | `string` | 半透明白 | 背景色 |
@@ -92,7 +100,7 @@ new FloatingQR() // 零配置：只展示内置公众号二维码
 | `theme-border` | `string` | `rgba(0,0,0,.1)` | 边框色 |
 
 > 样式已隔离在 shadow DOM，外部可用 `--fq-*` 变量覆盖（见下文「自定义主题」）。
-> 第二区块默认不渲染：设置任一 `donate-*` 属性即可开启（图片留空用内置默认图）。
+> 第二区块（QQ 群）默认渲染：可按需覆盖 `qq-*` 属性，或设置 `qq="false"` 关闭；`donate-*` 为额外可选区块，不设置不渲染。
 
 ## JS API（NPM 双轨）
 
@@ -106,9 +114,14 @@ new FloatingQR() // 零配置：只展示内置公众号二维码
 | `wechat.src` | `string` | 内置公众号二维码图 | 公众号二维码图片 URL |
 | `wechat.title` | `string` | `'公众号'` | 公众号区块标题 |
 | `wechat.desc` | `string` | `''` | 副文案，不传不显示 |
-| `donate` | `FloatingQRBlock` | 不渲染 | 第二区块，按需开启 |
-| `donate.src` | `string` | 内置默认图 | 第二区块图片 URL |
-| `donate.title` | `string` | `'腾讯频道'` | 第二区块标题 |
+| `qq` | `FloatingQRBlock \| false` | 内置 QQ 群区块 | QQ 群区块，默认启用；传 `false` 关闭 |
+| `qq.src` | `string` | 内置 QQ 群二维码图 | QQ 群二维码图片 URL |
+| `qq.title` | `string` | `'QQ群'` | QQ 群区块标题 |
+| `qq.desc` | `string` | `'扫码或点击加入'` | 副文案，传空串不显示 |
+| `qq.href` | `string` | 内置加群链接 | 点击区块跳转链接，传空串不可点击 |
+| `donate` | `FloatingQRBlock` | 不渲染 | 额外区块，按需开启 |
+| `donate.src` | `string` | 内置默认图 | 额外区块图片 URL |
+| `donate.title` | `string` | `'腾讯频道'` | 额外区块标题 |
 | `donate.desc` | `string` | `''` | 副文案，不传不显示 |
 | `position` | `Position` | `'right-center'` | `right-bottom` / `right-top` / `right-center` / `left-bottom` / `left-top` / `left-center` |
 | `closePersistence` | `boolean` | `false` | `true` 时关闭写入 localStorage，刷新不再出现 |

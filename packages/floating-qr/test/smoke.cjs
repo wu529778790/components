@@ -65,19 +65,38 @@ w.close()
 assert(w.isMounted() === false, 'close() unmounts')
 assert(localStorage.getItem('floating-qr:closed') === null, 'no persistence by default')
 
-// 4. zero-config renders only the WeChat block (no second section by default)
+// 4. zero-config renders WeChat + QQ group blocks (donate stays opt-in)
 const wZero = new FQ()
 assert(wZero.isMounted(), 'zero-config mounts')
-assert(lastAppended.innerHTML.includes('1782738963299-5wrchz.jpg'), 'default wechat QR used')
-assert(lastAppended.innerHTML.includes('fq-divider') === false, 'no second section by default')
-assert(lastAppended.innerHTML.includes('腾讯频道') === false, 'no Tencent channel promo by default')
+const zeroDefaultHtml = lastAppended.innerHTML
+assert(zeroDefaultHtml.includes('1782738963299-5wrchz.jpg'), 'default wechat QR used')
+assert(zeroDefaultHtml.includes('img.shenzjd.com-20261219-190708-ogri.png'), 'default QQ group QR used')
+assert(zeroDefaultHtml.includes('https://qm.qq.com/q/dV0X80UB0c'), 'QQ group join link present')
+assert(zeroDefaultHtml.includes('fq-section-link'), 'QQ group block is clickable')
+assert(zeroDefaultHtml.includes('fq-divider'), 'QQ group renders second section by default')
+assert(zeroDefaultHtml.includes('腾讯频道') === false, 'no Tencent channel promo by default')
+
+// 4.5 qq: false disables the QQ group block
+const wNoQq = new FQ({ qq: false })
+assert(wNoQq.isMounted(), 'qq: false mounts')
+assert(wNoQq.el.innerHTML.includes('qm.qq.com') === false, 'qq: false hides QQ group link')
+assert(wNoQq.el.innerHTML.includes('fq-divider') === false, 'qq: false renders only wechat')
 
 // 5. custom src overrides defaults (donate section is opt-in)
 const wCustom = new FQ({ wechat: { src: 'custom-wx.png' }, donate: { src: 'custom-dz.png' } })
 assert(wCustom.isMounted(), 'custom config mounts')
 assert(lastAppended.innerHTML.includes('custom-wx.png'), 'custom wechat src used')
 assert(lastAppended.innerHTML.includes('custom-dz.png'), 'custom donate src used')
-assert(lastAppended.innerHTML.includes('fq-divider'), 'explicit donate renders second section')
+assert(lastAppended.innerHTML.includes('fq-divider'), 'explicit donate renders extra section')
+
+// 5.5 custom QQ block (src/title/href) and empty href renders non-clickable
+const wQq = new FQ({ qq: { src: 'custom-qq.png', title: '交流群', href: 'https://example.com/qq' } })
+assert(wQq.isMounted(), 'custom qq mounts')
+assert(wQq.el.innerHTML.includes('custom-qq.png'), 'custom qq src used')
+assert(wQq.el.innerHTML.includes('交流群'), 'custom qq title used')
+assert(wQq.el.innerHTML.includes('https://example.com/qq'), 'custom qq href used')
+const wQqNoLink = new FQ({ qq: { href: '' } })
+assert(wQqNoLink.el.innerHTML.includes('fq-section-link') === false, 'empty qq href renders non-clickable')
 
 // 6. closePersistence writes localStorage
 const w2 = new FQ({

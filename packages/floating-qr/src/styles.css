@@ -100,6 +100,25 @@
   text-align: center;
 }
 
+/* 可点击区块（如 QQ 群）：整块跳转加群链接 */
+.fq-section-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.fq-section-link .fq-qr {
+  transition: opacity 0.15s ease;
+}
+
+.fq-section-link:hover .fq-qr {
+  opacity: 0.85;
+}
+
+.fq-section-link:hover .fq-label {
+  text-decoration: underline;
+}
+
 .fq-qr {
   overflow: hidden;
   border-radius: 4px;

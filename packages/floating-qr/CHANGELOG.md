@@ -2,8 +2,13 @@
 
 ## Unreleased
 
+### Features
+- 新增 QQ 群区块（默认启用，显示在公众号下方）：内置 QQ 群二维码与加群链接，点击二维码/标题整块跳转 `qm.qq.com`
+- `FloatingQRBlock` 新增 `href` 字段，带链接的区块渲染为可点击 `<a>`；Web Component 新增 `qq` / `qq-src` / `qq-title` / `qq-desc` / `qq-href` 属性
+- `qq: false` 可关闭 QQ 群区块；`donate` 保留为额外可选区块（显示在 QQ 群下方）
+
 ### Changed
-- 去掉默认第二区块（腾讯频道推广）：零配置只展示公众号，`donate` / `donate-*` 改为按需开启
+- 默认浮窗由「仅公众号」改为「公众号 + QQ 群」；`donate` / `donate-*` 仍按需开启
 - 此前第二区块默认渲染，曾依次为赞赏码、小程序码、腾讯频道（`donate` 字段名保持不变，旧配置继续兼容）
 
 ## 0.1.9 - 2026-08-25

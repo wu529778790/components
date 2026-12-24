@@ -8,7 +8,13 @@
  *
  * 样式内联进 shadow DOM，外部可通过 :host 上的 --fq-* CSS 变量定制。
  */
-import { FloatingQR, type FloatingQROptions, type FloatingQRLink, type FloatingQRTheme } from './FloatingQR'
+import {
+  FloatingQR,
+  type FloatingQROptions,
+  type FloatingQRLink,
+  type FloatingQRBlock,
+  type FloatingQRTheme
+} from './FloatingQR'
 import styles from './styles.css'
 
 const TAG = 'floating-qr'
@@ -75,6 +81,11 @@ export class FloatingQRElement extends HTMLElement {
       'wechat-src',
       'wechat-title',
       'wechat-desc',
+      'qq',
+      'qq-src',
+      'qq-title',
+      'qq-desc',
+      'qq-href',
       'donate-src',
       'donate-title',
       'donate-desc',
@@ -136,19 +147,26 @@ export class FloatingQRElement extends HTMLElement {
     }
 
     const block = (
-      prefix: 'wechat' | 'donate',
-      fallback: FloatingQROptions['wechat']
-    ): FloatingQROptions['wechat'] => {
+      prefix: 'wechat' | 'qq' | 'donate',
+      fallback: FloatingQROptions['wechat'] | FloatingQROptions['qq'],
+      withHref = false
+    ): FloatingQRBlock | false | undefined => {
       const src = get(`${prefix}-src`)
       const title = get(`${prefix}-title`)
       const desc = get(`${prefix}-desc`)
-      if (src === null && title === null && desc === null) return fallback
-      const b: NonNullable<FloatingQROptions['wechat']> = {}
+      const href = withHref ? get(`${prefix}-href`) : null
+      if (src === null && title === null && desc === null && href === null) return fallback
+      const b: FloatingQRBlock = {}
       if (src !== null) b.src = src
       if (title !== null) b.title = title
       if (desc !== null) b.desc = desc
+      if (href !== null) b.href = href
       return b
     }
+
+    const qqAttr = get('qq')
+    const qqDisabled =
+      qqAttr !== null && ['false', '0', 'off', 'none'].includes(qqAttr.trim().toLowerCase())
 
     const attrHrefs = get('link-hrefs')
     const attrParsed = parseLinkHrefs(attrHrefs)
@@ -160,8 +178,9 @@ export class FloatingQRElement extends HTMLElement {
       hideOnMobile: boolAttr(this, 'hide-on-mobile', global.hideOnMobile ?? true),
       zIndex: numAttr(this, 'z-index', global.zIndex ?? 9999),
       theme: { ...(global.theme ?? {}), ...theme },
-      wechat: block('wechat', global.wechat),
-      donate: block('donate', global.donate),
+      wechat: block('wechat', global.wechat) as FloatingQROptions['wechat'],
+      qq: qqDisabled ? false : (block('qq', global.qq, true) as FloatingQROptions['qq']),
+      donate: block('donate', global.donate) as FloatingQROptions['donate'],
       links: attrParsed ?? global.links
     }
   }
